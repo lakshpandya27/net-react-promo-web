@@ -1,0 +1,80 @@
+@import "tailwindcss";
+@font-face{font-family:Geist;src:url('/fonts/geist.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:Jet;src:url('/fonts/jetbrains-mono.woff2') format('woff2');font-weight:100 800;font-display:swap}
+:root{
+  --bg:#060710;--panel:#10121f;--ink:#f8f9ff;--muted:#b6bad1;--line:#ffffff1c;
+  --accent:#ae9aff;--blue:#75caff;--aura:1;--chalk:#e8eafa;--mono:Jet,monospace;
+  font-family:Geist,sans-serif;color:var(--ink);background:var(--bg);color-scheme:dark;
+  scroll-behavior:smooth;scroll-padding-top:76px;-webkit-font-smoothing:antialiased;
+}
+:root[data-theme=light]{
+  --bg:#f8f9ff;--panel:#fff;--ink:#101029;--chalk:#262842;--muted:#515673;--line:#19115c24;
+  --accent:#6241c8;--blue:#155baa;--aura:.55;color-scheme:light
+}
+::selection{background:#7252d3;color:white}
+button,select{cursor:pointer}
+button,a,select{transition:color .2s,background-color .2s,transform .2s,border-color .2s,box-shadow .2s}
+button:disabled{cursor:wait}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+code,pre{font-family:var(--mono)}
+.skip-link{position:fixed;z-index:60;top:-200px;left:2rem;background:var(--panel);padding:1rem}
+.skip-link:focus{top:1rem}
+.page-width{margin-inline:auto}
+.brand{font-size:22px;letter-spacing:-1.1px;font-weight:690;line-height:1.2}
+.brand img{height:31px;width:auto}
+.github-link{border:1px solid var(--line);border-radius:9px;padding:8px 14px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.github-link svg:last-child{color:var(--muted)}
+.github-link:hover,.theme-toggle:hover{background:var(--line)}
+.theme-toggle,.copy-button{display:grid;place-items:center;min-width:36px;height:36px;border-radius:8px}
+.copy-button{flex:0 0 36px;align-self:center;justify-self:center;padding:0;border:0;line-height:0;transform:none}
+.hero-section{position:relative;isolation:isolate;overflow:clip;padding:clamp(48px,4.35vw,75px) 0 34px}
+.hero-section::before,.final-cta-section::before{position:absolute;inset:0;content:"";z-index:-2;opacity:var(--aura);
+  background:radial-gradient(ellipse 49% 54% at 50% 61%,#5134da44,transparent),
+  radial-gradient(ellipse 41% 33% at 5% 49%,#083df346,transparent),
+  radial-gradient(ellipse 38% 36% at 94% 48%,#8220f345,transparent),
+  radial-gradient(ellipse 45% 58% at 50% 20%,#27206550,transparent)}
+.waves{position:absolute;width:100%;height:96%;top:0;left:0;z-index:-1;pointer-events:none;opacity:var(--aura);mask-image:linear-gradient(transparent,#000 14%,#000 82%,transparent)}
+.hero-copy{animation:arrive .65s ease-out both;padding-inline:16px}
+.release-link{font-size:13px;font-weight:500;display:inline-flex;gap:10px;align-items:center;line-height:30px;letter-spacing:.005em;
+  padding:0 10px 0 14px;border-radius:30px;border:1px solid #9c86ff55;background:#8a70ff13;color:var(--chalk)}
+.release-link i{height:13px;width:1px;background:#a78bfa66}
+.release-link:hover{border-color:var(--accent);transform:translateY(-2px)}
+.dot{display:inline-block;height:7px;width:7px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor}
+.release-link .dot{color:#a483ff}
+h1{font-size:clamp(67px,6.25vw,94px);font-weight:650;line-height:1.01;letter-spacing:-.055em;margin:24px auto 21px}
+h1 span,.final-cta-card h2 span{color:transparent;background:linear-gradient(105deg,#61cbff 2%,#738aff 34%,#ad7cff 66%,#f391ef 100%);background-clip:text;padding-inline:.06em}
+[data-theme=light] h1 span,[data-theme=light] .final-cta-card h2 span{background-image:linear-gradient(105deg,#1264c7,#623ddd,#b11a89)}
+.hero-copy>p{font-size:clamp(16px,1.3vw,19px);line-height:1.55;letter-spacing:-.012em;color:var(--muted);text-wrap:balance}
+.hero-actions{margin:30px auto 0;gap:13px}
+.button,.install-snippet,.cta-command{display:inline-flex;align-items:center;justify-content:center;gap:12px;border-radius:11px;height:52px}
+.button-primary{background:linear-gradient(110deg,#7351f1,#8052f9 65%,#9652f6);color:white;box-shadow:0 4px 26px #6435ff56,inset 0 1px 1px #ffffff66;border:1px solid #bea3ff77;
+  font-size:16px;font-weight:600;padding-inline:23px}
+.button-primary:hover{transform:translateY(-2px);box-shadow:0 6px 32px #6435ffaa}
+.install-snippet,.cta-command{font:13px var(--mono);background:color-mix(in srgb,var(--panel) 89%,transparent);backdrop-filter:blur(14px);
+  border:1px solid #959ade50;padding:0 8px 0 17px;color:var(--chalk)}
+.install-snippet>span,.cta-command code span{color:var(--accent);font-weight:650}
+.copy-button{color:var(--muted)}
+.copy-button:hover{background:var(--line);color:var(--ink)}
+.copy-button svg{width:17px;height:17px}
+.copy-button[aria-label=Copied]{color:#28be98}
+@keyframes arrive{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+dialog{width:min(1100px,93vw);margin:auto;background:transparent;overflow:auto;border-radius:17px;max-height:92dvh}
+dialog::backdrop{background:#03040dea;backdrop-filter:blur(8px)}
+body:has(dialog[open]){overflow:hidden}
+@media (max-width:900px){
+  .waves{width:125%;left:-12.5%}
+}
+@media (max-width:700px){
+  .brand{font-size:21px;gap:5px}
+  .brand img{height:26px}
+  .github-link{font-size:13px;padding:7px 10px}
+  .github-link svg:last-child{display:none}
+  h1{font-size:clamp(36px,11vw,70px);letter-spacing:-.062em;line-height:1.05}
+  .wide-break{display:none}
+  .hero-copy>p{font-size:16px;max-width:425px;margin:auto}
+  .hero-actions{flex-direction:column;gap:15px;margin-top:23px}
+  .button-primary{height:46px;font-size:15px}
+  .install-snippet,.cta-command{font-size:clamp(9px,2.75vw,12px);padding-left:10px;gap:7px;height:44px;max-width:100%}
+  .waves{width:140%;left:-20%;top:1%;height:84%}
+}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
