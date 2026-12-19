@@ -1,6 +1,9 @@
+import { releases } from './data/releases.ts'
 import type { FrontendStackName, FrontendDemo } from './types/index.ts'
 
 export const config = 'devrunner.yaml'
+export const customConfig = 'configs/dev.yaml'
+const customStart = 'netreact start --config ./'+customConfig
 const services = ['backend', 'frontend'] as const
 export type Service = typeof services[number]
 type Files = Record<string,string>
@@ -13,9 +16,12 @@ export type Workspace = {
   lines: Line[]
   history: string[]
   logs: Record<Service,string[]>
+  startup?: 'building'|'starting'
   running: Record<Service,boolean>
   targets: Service[]
   pending: Service[]
+  plain: boolean
+  activeConfig: string
   watch: boolean
   api: string
   candidates: string[]
@@ -45,7 +51,9 @@ function sample(name:FrontendStackName):Files {
 }
 
 export function createWorkspace(name:FrontendStackName, demo:FrontendDemo):Workspace {
-  return {name,demo,files:sample(name),history:[],running:{backend:false,frontend:false},
+  const files=sample(name)
+  files[customConfig]=detect(files,'src/Orders.Api/Orders.Api.csproj','../')!.yaml
+  return {name,demo,files,plain:false,activeConfig:'',history:[],running:{backend:false,frontend:false},
     targets:[],pending:[],watch:false,api:'',candidates:[],logs:{backend:[],frontend:[]},lines:[
       {tone:'hint',text:'Store  /  ASP.NET Core + '+name},
       {tone:'plain',text:'Run netreact init to choose an API and create devrunner.yaml.'}
@@ -61,7 +69,7 @@ export function projectName(path:string){
   return path.split('/').pop()!.replace(/\.csproj$/,'')
 }
 
-function detect(files:Files,api:string) {
+function detect(files:Files,api:string,relative='./') {
   if(!findApis(files).includes(api)) return
   const paths=Object.keys(files)
   const pkg=paths.find(path=>path.endsWith('/package.json'))
@@ -71,9 +79,9 @@ function detect(files:Files,api:string) {
   const start=!!(files[folder+'/angular.json'] || dependencies.expo)
   if(!(start?scripts.start:scripts.dev)) return
   const yaml=['version: 1','services:','  backend:',
-    '    workingDirectory: "./'+api.slice(0,api.lastIndexOf('/'))+'"','    command: dotnet',
+    '    workingDirectory: "'+relative+api.slice(0,api.lastIndexOf('/'))+'"','    command: dotnet',
     '    args: [run, --project, "'+api.split('/').pop()+'"]','  frontend:',
-    '    workingDirectory: "./'+folder+'"','    command: npm','    args: '+(start?'[start]':'[run, dev]')].join('\n')
+    '    workingDirectory: "'+relative+folder+'"','    command: npm','    args: '+(start?'[start]':'[run, dev]')].join('\n')
   return {api,pkg,yaml}
 }
 
@@ -83,32 +91,100 @@ export function endpoint(w:Workspace,s:Service){
 }
 
 export function examples(w:Workspace) {
+  if(w.startup) return ['Ctrl+C']
   if(w.candidates.length) return w.candidates.map(projectName)
   if(w.pending.length) return ['y','n']
+  if(w.plain) return ['Ctrl+C']
   if(w.targets.length) return ['status', ...w.targets.map(s=>'restart '+s), 'build all','validate','exit','help']
-  if(!w.files[config]) return ['netreact init','ls','netreact --version','help']
-  return ['netreact start','netreact doctor','netreact validate','netreact start --watch','cat '+config]
+  if(!w.files[config]) return ['netreact init',customStart,'ls','netreact --version','help']
+  return ['netreact start','netreact doctor','netreact validate','netreact start --watch','netreact start --plain',customStart,'cat '+config]
 }
 
-export function execute(prev:Workspace, raw:string):Workspace {
+// Accept CLI options in any order. Never send user input to a shell or the filesystem.
+function parseCommand(command:string) {
+  const [,action,...args]=command.split(' ')
+  const start=action==='start'
+  let target:Service|undefined
+  let path:string|undefined
+  let watch=false, plain=false
+  while(args.length){
+    const arg=args.shift()!
+    if(arg==='--config'||arg.startsWith('--config=')){
+      if(path) return 'Use --config only once.'
+      const value=arg==='--config'?args.shift():arg.slice(9)
+      if(!value||value.startsWith('-')) return 'Provide a YAML path after --config, for example ./configs/dev.yaml.'
+      path=value.replace(/^(["'])(.*)\1$/,'$2').replaceAll('\\','/').replace(/^(\.\/)+/,'')
+      if(!path) return 'Provide a YAML path after --config.'
+    }else if(start && arg==='--plain' && !plain) plain=true
+    else if(start && arg==='--watch' && !watch) watch=true
+    else if(start && !target && (arg==='backend'||arg==='frontend')) target=arg
+    else return 'Unexpected argument '+arg+'. Try netreact '+action+' --help.'
+  }
+  return {action,target,path:path??config,plain,watch}
+}
+
+// The explorer contains read-only samples, so match the selected file to a known project.
+function configuredApi(files:Files,path:string){
+  if(path!==config && path!==customConfig) return
+  return findApis(files).find(api=>{
+    const match=detect(files,api,path===config?'./':'../')
+    return match && match.yaml===files[path]
+  })
+}
+
+// Keep the clock in the UI. The command engine can also run to completion synchronously.
+export function execute(prev:Workspace,raw:string):Workspace {
+  let next=submitCommand(prev,raw)
+  while(next.startup) next=advanceStartup(next)
+  return next
+}
+
+function runService(w:Workspace,id:Service){
+  w.running[id]=true
+  const url=endpoint(w,id)
+  const lines=id==='backend'
+    ? [(w.watch?'> dotnet watch --project ':'> dotnet run --project ')+w.api.split('/').pop(),'Now listening on: '+url,'Hosting environment: Development']
+    : w.demo.logs
+  w.logs[id]=[...w.logs[id],...lines].slice(-200)
+  if(w.plain){
+    for(const line of lines) w.lines.push({tone:'plain',text:'['+id+' stdout] '+line})
+  }else{
+    w.lines.push({tone:'ok',text:(id==='backend'?projectName(w.api):w.name)+'   '+url})
+  }
+}
+
+function launchMessage(w:Workspace){
+  return 'Starting '+w.targets.map(id=>id==='backend'?projectName(w.api):w.name).join(' and ')+'…'
+}
+
+export function advanceStartup(prev:Workspace):Workspace {
+  if(!prev.startup) return prev
+  const w:Workspace={...prev,lines:[...prev.lines],logs:{...prev.logs},running:{...prev.running}}
+  if(w.startup==='building'){
+    w.startup='starting'
+    w.lines.push({tone:'ok',text:'Build succeeded.'},{tone:'plain',text:launchMessage(w)})
+  }else{
+    w.startup=undefined
+    for(const id of w.targets) runService(w,id)
+    w.lines.push({tone:'hint',text:w.plain?'Press Ctrl+C to stop all services.':'Open a service tab for logs. Try status, restart '+w.targets[0]+', build all or exit.'})
+  }
+  return w
+}
+
+export function submitCommand(prev:Workspace, raw:string):Workspace {
   const input=raw.trim()
   if(!input && !prev.pending.length) return prev
   const w:Workspace={...prev,history:[...prev.history,input].slice(-100),lines:prev.lines.slice(-350),
     logs:{...prev.logs},running:{...prev.running}}
   const cmd=input.toLowerCase().replace(/\s+/g,' ')
+  if(prev.startup && !['ctrl+c','exit','cancel'].includes(cmd)) return prev
   const print=(text:string,tone:Tone='plain')=>{w.lines.push({text,tone});return w}
   const fail=(text:string)=>print(text,'error')
   const writeLog=(id:Service,...lines:string[])=>{ w.logs[id]=[...w.logs[id],...lines].slice(-200) }
-  const run=(id:Service)=>{
-    w.running[id]=true
-    const url=endpoint(w,id)
-    writeLog(id,...(id==='backend'?[(w.watch?'> dotnet watch --project ':'> dotnet run --project ')+w.api.split('/').pop(),'Now listening on: '+url,'Hosting environment: Development']:w.demo.logs))
-    print((id==='backend'?projectName(w.api):w.name)+'   '+url,'ok')
-  }
   const stop=(id:Service)=>{
     w.running[id]=false
     writeLog(id,'Service stopped.')
-    print(id+' stopped.')
+    print(w.plain?'['+id+'] Stopped.':id+' stopped.')
   }
   const build=(ids:Service[])=>{
     w.pending=[]
@@ -126,13 +202,19 @@ export function execute(prev:Workspace, raw:string):Workspace {
     w.candidates=[]
     return print('Setup cancelled. Run netreact init to choose again.','hint')
   }
-  if(cmd==='exit' || cmd==='ctrl+c'){
+  if(cmd==='exit' || cmd==='ctrl+c' || w.startup){
+    w.startup=undefined
     w.targets.filter(s=>w.running[s]).forEach(stop)
     w.targets=[]
     w.pending=[]
     w.watch=false
+    w.plain=false
+    w.activeConfig=''
+    w.api=configuredApi(w.files,config)??''
+    if(prev.startup) return print('Startup cancelled. No services are running.','hint')
     return print(session?'Session ended. Your configuration is still available.':'Already at the project prompt.','hint')
   }
+  if(w.plain) return fail('Plain mode has no session commands. Press Ctrl+C to stop.')
   if(w.pending.length){
     if(cmd==='y'||cmd==='yes') return build(w.pending)
     if(!['','n','no'].includes(cmd)) return fail('Answer y or n. Press Enter to cancel.')
@@ -163,14 +245,14 @@ export function execute(prev:Workspace, raw:string):Workspace {
   if(cmd==='help'||cmd==='?'||cmd==='netreact --help'||cmd==='netreact -h'){
     return print(session?
       'status   ·   restart backend|frontend|all   ·   build backend|frontend|all\nvalidate   ·   clear   ·   Ctrl+C to exit\nPlayground shortcuts: stop NAME, start NAME, exit':
-      'netreact init       Detect the sample projects and write devrunner.yaml\nnetreact doctor     Check the sample environment\nnetreact validate   Check the generated config\nnetreact start      Start both services or specify backend or frontend\n                    Add --watch for .NET Hot Reload\nPlayground helpers: ls, cat PATH, clear, ↑ ↓ history, Tab to complete')
+      'netreact init       Detect the sample projects and write devrunner.yaml\nnetreact doctor     Check the sample environment\nnetreact validate   Check the generated config\nnetreact start      Start both services or specify backend or frontend\n                    Add --watch for .NET Hot Reload or --plain for combined logs\n--config PATH       Use ./configs/dev.yaml with start, doctor or validate\nPlayground helpers: ls, cat PATH, clear, ↑ ↓ history, Tab to complete')
   }
   if(session){
     if(cmd==='status'){
       w.targets.forEach(s=>print(s.padEnd(10)+(w.running[s]?'Running   '+endpoint(w,s):'Stopped'),w.running[s]?'ok':'hint'))
       return w
     }
-    if(cmd==='validate') return print('devrunner.yaml is valid.','ok')
+    if(cmd==='validate') return print(w.activeConfig+' is valid.','ok')
     const parts=cmd.split(' ')
     const [action,target]=parts
     if(parts.length!==2 || !['restart','build','stop','start'].includes(action))
@@ -189,7 +271,7 @@ export function execute(prev:Workspace, raw:string):Workspace {
     for(const id of ids){
       if(action==='restart' && w.running[id]) stop(id)
       if(action==='stop') w.running[id]?stop(id):print(id+' is already stopped.')
-      else w.running[id]?print(id+' is already running.'):run(id)
+      else w.running[id]?print(id+' is already running.'):runService(w,id)
     }
     return w
   }
@@ -199,22 +281,32 @@ export function execute(prev:Workspace, raw:string):Workspace {
     const file=Object.keys(w.files).find(f=>f.toLowerCase()===path)
     return file?print(w.files[file]):fail('File not found. Type ls for sample paths.')
   }
-  if(cmd==='netreact --version'||cmd==='netreact -v') return print('0.7.3')
-  if(cmd==='netreact --info') return print('NetReact DevRunner 0.7.3   ·   browser simulation\nConfig: ~/Store/devrunner.yaml')
-  if(cmd==='netreact start --help') return print('netreact start [backend|frontend] [--watch]')
-  const found=detect(w.files,w.api)
-  const start=/^netreact start(?: (backend|frontend))?( --watch)?$/.exec(cmd)
-  if(!start && cmd!=='netreact doctor' && cmd!=='netreact validate')
+  if(cmd==='netreact --version'||cmd==='netreact -v') return print(releases[0].version)
+  if(cmd==='netreact --info') return print('NetReact DevRunner '+releases[0].version+'   ·   browser simulation\nConfig: ~/Store/devrunner.yaml')
+  const help=/^netreact (start|doctor|validate) (?:--help|-h)$/.exec(cmd)
+  if(help) return print('netreact '+help[1]+(help[1]==='start'?' [backend|frontend] [--watch] [--plain]':'')+' [--config PATH]\nSample config: ./configs/dev.yaml')
+  if(!/^netreact (start|doctor|validate)( |$)/.test(cmd))
     return fail('Unknown command. Type help to see what this playground supports.')
-  if(!w.files[config]) return fail('Missing devrunner.yaml. Run netreact init first.')
-  if(!found || w.files[config]!==found.yaml) return fail('Configuration does not match the sample projects.')
-  if(!start){
-    if(cmd==='netreact doctor') print('Sample environment   ·   .NET SDK, Node.js and npm ready','ok')
-    return print('devrunner.yaml is valid. Both project folders found.','ok')
+  const options=parseCommand(cmd)
+  if(typeof options==='string') return fail(options)
+  const {action,target,path,plain,watch}=options
+  if(!Object.hasOwn(w.files,path)) return fail(path===config?
+    'Missing devrunner.yaml. Run netreact init first.':
+    'Config not found in this sample: '+path+'. Try --config ./configs/dev.yaml.')
+  const api=configuredApi(w.files,path)
+  if(!api) return fail('Configuration does not match the sample projects.')
+  if(action!=='start'){
+    if(action==='doctor') print('Sample environment   ·   .NET SDK, Node.js and npm ready','ok')
+    return print(path+' is valid. Both project folders found.','ok')
   }
-  w.watch=!!start[2] && start[1]!=='frontend'
-  w.targets=services.filter(id=>!start[1] || id===start[1])
+  w.activeConfig=path
+  w.api=api
+  w.plain=plain
+  w.watch=watch && target!=='frontend'
+  w.targets=services.filter(id=>!target || id===target)
+  w.logs={backend:[],frontend:[]}
+  print('Using '+path,'hint')
   if(w.watch) print('.NET Hot Reload enabled.','hint')
-  w.targets.forEach(run)
-  return print('Open a service tab for logs. Try status, restart '+w.targets[0]+', build all or exit.','hint')
+  w.startup=w.targets.includes('backend')?'building':'starting'
+  return print(w.startup==='building'?'Building '+w.api.split('/').pop()+'…':launchMessage(w))
 }

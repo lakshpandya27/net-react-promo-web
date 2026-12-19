@@ -4,7 +4,8 @@ export interface Feature {
   icon: LucideIcon
   title: string
   description: string
-  tag: string
+  shortcut: string
+  docs: string
 }
 
 export interface Stack {

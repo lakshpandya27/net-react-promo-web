@@ -5,7 +5,6 @@ import { useTheme } from './hooks/useTheme'
 import { Commands } from './sections/Commands'
 import { Contributors } from './sections/Contributors'
 import { Features } from './sections/Features'
-import { FinalCta } from './sections/FinalCta'
 import { Hero } from './sections/Hero'
 import { ProblemSolution } from './sections/ProblemSolution'
 import { Stacks } from './sections/Stacks'
@@ -22,15 +21,18 @@ export default function App() {
       <a className="skip-link" href="#main-content">Skip to content</a>
       <Header theme={theme} onToggleTheme={toggleTheme} />
       <main id="main-content">
-        <Hero />
-        <Stacks />
-        <ProblemSolution />
-        <Features />
+        <div id="top">
+          <Hero />
+          <div className="hero-cover">
+            <Stacks />
+            <ProblemSolution />
+            <Features />
+          </div>
+        </div>
         <Workflow {...stack} />
         <Commands />
         <StatsFaq />
         <Contributors />
-        <FinalCta />
       </main>
       <Footer />
     </>

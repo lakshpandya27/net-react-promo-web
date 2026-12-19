@@ -28,7 +28,7 @@ code,pre{font-family:var(--mono)}
 .theme-toggle,.copy-button{display:grid;place-items:center;min-width:36px;height:36px;border-radius:8px}
 .copy-button{flex:0 0 36px;align-self:center;justify-self:center;padding:0;border:0;line-height:0;transform:none}
 .hero-section{position:relative;isolation:isolate;overflow:clip;padding:clamp(48px,4.35vw,75px) 0 34px}
-.hero-section::before,.final-cta-section::before{position:absolute;inset:0;content:"";z-index:-2;opacity:var(--aura);
+.hero-section::before{position:absolute;inset:0;content:"";z-index:-2;opacity:var(--aura);
   background:radial-gradient(ellipse 49% 54% at 50% 61%,#5134da44,transparent),
   radial-gradient(ellipse 41% 33% at 5% 49%,#083df346,transparent),
   radial-gradient(ellipse 38% 36% at 94% 48%,#8220f345,transparent),
@@ -42,8 +42,8 @@ code,pre{font-family:var(--mono)}
 .dot{display:inline-block;height:7px;width:7px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor}
 .release-link .dot{color:#a483ff}
 h1{font-size:clamp(67px,6.25vw,94px);font-weight:650;line-height:1.01;letter-spacing:-.055em;margin:24px auto 21px}
-h1 span,.final-cta-card h2 span{color:transparent;background:linear-gradient(105deg,#61cbff 2%,#738aff 34%,#ad7cff 66%,#f391ef 100%);background-clip:text;padding-inline:.06em}
-[data-theme=light] h1 span,[data-theme=light] .final-cta-card h2 span{background-image:linear-gradient(105deg,#1264c7,#623ddd,#b11a89)}
+h1 span{color:transparent;background:linear-gradient(105deg,#61cbff 2%,#738aff 34%,#ad7cff 66%,#f391ef 100%);background-clip:text;padding-inline:.06em}
+[data-theme=light] h1 span{background-image:linear-gradient(105deg,#1264c7,#623ddd,#b11a89)}
 .hero-copy>p{font-size:clamp(16px,1.3vw,19px);line-height:1.55;letter-spacing:-.012em;color:var(--muted);text-wrap:balance}
 .hero-actions{margin:30px auto 0;gap:13px}
 .button,.install-snippet,.cta-command{display:inline-flex;align-items:center;justify-content:center;gap:12px;border-radius:11px;height:52px}

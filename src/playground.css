@@ -48,6 +48,15 @@
 .lab-services span:before,.lab-tabs i{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#717c9b}
 .lab-services span:before{margin-right:7px}
 .lab-services .live span{color:var(--green)}
+.lab-services .warming span{color:var(--accent)}
+.lab-services .warming span:before{background:currentColor}
+.startup-progress,.startup-progress span{display:flex;align-items:center;gap:10px}
+.startup-progress{width:100%;flex-wrap:wrap;justify-content:space-between;font:13px var(--mono);color:var(--accent)}
+.startup-progress span:before{content:"";width:15px;height:15px;border-radius:50%;border:2px solid #ae9aff42;border-top-color:currentColor}
+@media(prefers-reduced-motion:no-preference){
+  .startup-progress span:before{animation:startup-spin .8s linear infinite}
+  @keyframes startup-spin{to{transform:rotate(1turn)}}
+}
 .lab-services .live span:before,.lab-tabs .online{background:var(--green);box-shadow:0 0 9px #43ffc966}
 .lab-services code{width:100%;font-size:clamp(12px,.88vw,16px);color:var(--blue);overflow-wrap:anywhere}
 .lab-main,.lab-preview{min-width:0;min-height:0;display:flex;flex-direction:column}

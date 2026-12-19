@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import type { StackControl } from '../types'
 import { ArrowUpRight } from 'lucide-react'
 import { SectionHeading } from '../components/SectionHeading'
@@ -27,7 +28,7 @@ export function Workflow(stack:StackControl) {
         <div className="config-area">
           <ConfigExample {...stack}/>
           <p>Paths start from the folder containing <code>devrunner.yaml</code>. Match the capitalization on disk and review the commands before starting.</p>
-          <a className="text-link" href="./docs.html#configuration" target="_blank" rel="noreferrer">Configuration reference <ArrowUpRight size={16}/></a>
+          <Link className="text-link" to="/docs/configuration/" target="_blank" rel="noreferrer">Configuration reference <ArrowUpRight size={16}/></Link>
         </div>
       </div>
     </div>

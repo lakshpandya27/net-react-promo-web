@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { Layers, TerminalSquare } from 'lucide-react'
 import { SectionHeading } from '../components/SectionHeading'
 
@@ -22,7 +23,7 @@ export function ProblemSolution() {
           </figcaption>
         </figure>
       </div>
-      <a className="text-link comparison-link" href="./playground.html"><TerminalSquare size={17}/> Try the playground</a>
+      <Link className="text-link comparison-link" to="/playground/"><TerminalSquare size={17}/> Try the playground</Link>
     </section>
   )
 }

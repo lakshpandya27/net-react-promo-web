@@ -1,10 +1,22 @@
+import { useEffect, useRef } from 'react'
 import { ArrowRight, ChevronRight, ArrowDown } from 'lucide-react'
 import { CopyButton } from '../components/CopyButton'
 import { Waves } from '../components/Waves'
 
 export function Hero() {
   const install = 'dotnet tool install -g NetReact.DevRunner'
-  return <section className="hero-section" id="top" aria-labelledby="hero-title">
+  const hero = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const section = hero.current!
+    // Let a tall hero scroll far enough to show its last link before pinning.
+    const observer = new ResizeObserver(() => {
+      section.style.setProperty('--hero-height', section.offsetHeight + 'px')
+    })
+    observer.observe(section, { box: 'border-box' })
+    return () => observer.disconnect()
+  }, [])
+
+  return <section ref={hero} className="hero-section" aria-labelledby="hero-title">
     <Waves />
     <div className="hero-copy relative text-center">
       <a className="release-link" href="https://www.nuget.org/packages/NetReact.DevRunner/0.7.3" target="_blank" rel="noreferrer">

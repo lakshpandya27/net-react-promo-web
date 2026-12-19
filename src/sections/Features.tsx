@@ -1,9 +1,9 @@
 import { useRef } from 'react'
-import { Keyboard, X } from 'lucide-react'
+import { ArrowUpRight, Keyboard, X } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { features } from '../data/content'
 import { SectionHeading } from '../components/SectionHeading'
 
-const keys = ['netreact init','Ctrl + D','/','Ctrl + U','--watch','netreact doctor']
 export const shortcuts = [
   ['←  →', 'Switch between service logs and the NetReact tab.'],
   ['Ctrl + U', 'Show services, diagnostics, and listening addresses.'],
@@ -20,7 +20,7 @@ export function Features() {
   return <section className="section page-width" id="features" aria-labelledby="features-title">
     <div className="section-intro">
       <SectionHeading id="features-title" eyebrow="Features" title={<>Stay in the <span>terminal.</span></>} />
-      <button className="text-link" onClick={()=>guide.current?.showModal()}>
+      <button className="text-link shortcut-guide" aria-haspopup="dialog" onClick={()=>guide.current?.showModal()}>
         <Keyboard size={18}/> Keyboard shortcuts
       </button>
     </div>
@@ -33,9 +33,13 @@ export function Features() {
       </div>)}</dl>
     </dialog>
     <div className="features-grid grid md:grid-cols-2 lg:grid-cols-3">
-      {features.map(({icon:Icon,title,description},i)=><article key={title}>
-        <div className="flex items-center justify-between"><Icon size={24}/><kbd>{keys[i]}</kbd></div>
-        <h3>{title}</h3><p>{description}</p>
+      {features.map(({icon:Icon,title,description,shortcut,docs})=><article key={title}>
+        <div className="flex items-center justify-between">
+          <span className="feature-icon"><Icon size={22} aria-hidden="true"/></span>
+          <kbd>{shortcut}</kbd>
+        </div>
+        <h3><Link to={docs}>{title}<ArrowUpRight size={17} aria-hidden="true"/></Link></h3>
+        <p>{description}</p>
       </article>)}
     </div>
   </section>

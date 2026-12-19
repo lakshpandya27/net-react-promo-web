@@ -7,12 +7,13 @@
 :root{--gutter:clamp(20px,3.6vw,100px);--bar:64px;scrollbar-gutter:stable;scroll-padding-top:var(--bar)}
 .page-width{width:calc(100% - 2 * var(--gutter));max-width:none}
 .mast,.drawer-head,.mast-tools,.mast-tools a,.drawer nav a,.mast-menu{display:flex;align-items:center}
-.mast{position:sticky;top:0;z-index:45;background:color-mix(in srgb,var(--bg) 93%,transparent);backdrop-filter:blur(22px);border-bottom:1px solid var(--line);height:var(--bar);padding-inline:var(--gutter)}
+.mast{position:sticky;top:0;z-index:45;background:color-mix(in srgb,var(--bg) 93%,transparent);backdrop-filter:blur(22px);border-bottom:1px solid var(--line);height:var(--bar);padding-inline:clamp(16px,2vw,38px)}
 .mast-menu{justify-content:center;height:38px;width:38px;border:1px solid var(--line);border-radius:10px;color:var(--chalk);margin-right:18px}
 .mast-tools{margin-left:auto;gap:clamp(14px,2vw,36px);font-size:14px;font-weight:550}
 .mast-tools a{gap:8px}
-.mast-play[aria-current],.mast-docs[aria-current]{color:var(--accent)}
-.mast-play:hover,.mast-docs:hover{color:var(--blue)}
+.mast-tools a:not(.github-link){color:var(--muted)}
+.mast-tools a:not(.github-link):is(:hover,[aria-current]){color:var(--accent)}
+.mast-menu,.mast-tools,.brand{flex-shrink:0}
 .mast-menu:hover,.drawer nav a:hover{background:var(--line);color:var(--ink)}
 .drawer{height:100dvh;max-height:none;width:min(355px,92vw);border-radius:0;margin:0;color:var(--ink);background:var(--bg);border-right:1px solid var(--line)}
 .drawer::backdrop{background:#02030c99;backdrop-filter:blur(5px)}
@@ -23,22 +24,27 @@
 .drawer nav a[aria-current]{color:var(--accent);background:#926aff1c}
 .drawer nav svg{width:18px;height:18px}
 .drawer nav hr{margin:20px 0;border-color:var(--line)}
-.drawer .theme-toggle{margin-left:4px}
 @media(prefers-reduced-motion:no-preference){
   .drawer[open]{animation:slide-in .19s ease-out}
   @keyframes slide-in{from{transform:translateX(-100%)}}
 }
 .hero-section{min-height:calc(100svh - var(--bar))}
+/* Keep the reveal local to the opening sections. Keyboard focus must stay above the cover. */
+@media (prefers-reduced-motion:no-preference){
+  .hero-section:not(:has(:focus-visible)){
+    position:sticky;
+    top:min(var(--bar),100svh - var(--hero-height,100svh));
+    overflow:clip visible;
+  }
+  .hero-section::before{top:calc(-1 * var(--bar))}
+  .hero-cover{
+    position:relative;
+    background:var(--bg);
+    border-radius:clamp(18px,2vw,34px) clamp(18px,2vw,34px) 0 0;
+    box-shadow:inset 0 1px var(--line),0 -16px 48px #0607101a;
+  }
+}
 @media(min-width:1350px){.hero-copy h1{font-size:clamp(86px,6.55vw,140px)}.hero-copy>p{font-size:clamp(18px,1.25vw,25px)}}
-.docs-layout.page-width{display:grid;align-items:start;width:100%;padding:0;gap:0;grid-template-columns:clamp(240px,18vw,316px) minmax(0,1fr)}
-.docs-layout aside{position:sticky;top:var(--bar);height:calc(100dvh - var(--bar));max-height:none;overflow:auto;border-right:1px solid var(--line);padding:36px clamp(14px,1.5vw,30px);background:color-mix(in srgb,var(--panel) 40%,var(--bg))}
-.doc-caption{padding:0 12px;font-size:17px}
-.doc-caption span{margin-left:auto}
-.docs-layout nav{display:grid;gap:5px;margin:24px 0}
-.docs-layout nav a{color:var(--muted);font-size:14px;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:9px;border:none;font-weight:500}
-.docs-layout nav a:hover{background:var(--line)}
-.docs-layout nav a[aria-current]{color:var(--accent);background:#986dff20}
-.docs-layout aside>.text-link{margin:0;padding:18px 12px;border-top:1px solid var(--line);width:100%;font-size:14px}
 .doc-trail{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:13px}
 .doc-trail svg{color:var(--accent)}
 .manual{min-width:0;padding:clamp(32px,3vw,65px) var(--gutter) 96px}
@@ -47,23 +53,25 @@
 .manual p,.rules dd{font-size:clamp(15px,.99vw,17px);line-height:1.7;text-wrap:pretty}
 .manual .doc-code{background:linear-gradient(110deg,#795afa0a,transparent),var(--panel)}
 .manual .doc-code pre{font-size:clamp(13px,.92vw,15px)}
-@media(max-width:850px){
-  .docs-layout.page-width{display:block}
-  .docs-layout aside{position:static;height:auto;padding:18px var(--gutter);border-right:0;border-bottom:1px solid var(--line)}
-  .docs-layout nav{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
-  .docs-layout nav a{border:1px solid var(--line);padding:7px 9px;font-size:13px;gap:5px}
-  .docs-layout nav a svg,.docs-layout aside>.text-link{display:none}
-  .doc-caption{padding:0;font-size:16px}
-}
+
 @media(max-width:680px){
   :root{--bar:60px;--gutter:16px}
   .mast-menu{height:32px;width:32px;margin-right:10px;border:none}
   .mast .brand{font-size:20px;gap:5px}
   .mast .brand img{height:24px}
-  .mast-tools{gap:12px;font-size:13px}
-  .mast-tools .github-link,.mast-tools .mast-docs{display:none}
+  .mast-tools{gap:4px;font-size:13px}
+  .mast-tools .github-link{display:none}
+  .mast-tools .mast-play,.mast-tools .mast-docs{min-width:34px;height:36px;justify-content:center}
+  .mast-tools .mast-play svg,.mast-tools .mast-docs svg{width:19px;height:19px}
+  .mast-tools .mast-play span,.mast-tools .mast-docs span{display:none}
   .mast-tools .mast-play{gap:5px}
   .mast-tools .theme-toggle{min-width:28px}
   .manual .doc-code pre{font-size:12px}
+  .mast{padding-inline:12px}
 }
-@media(max-width:365px){.mast-tools .theme-toggle{display:none}}
+@media(max-width:365px){.mast-tools{gap:6px}.mast-menu{margin-right:4px}.mast .brand{font-size:18px}}
+
+.mast{transition:transform .22s ease}
+.mast-hidden:not(:has(:focus-visible)){transform:translateY(-100%)}
+
+@media(prefers-reduced-motion:reduce){.mast{transition:none}}

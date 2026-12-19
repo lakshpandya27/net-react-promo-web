@@ -1,5 +1,6 @@
+import { Link } from 'react-router-dom'
 import { useState } from 'react'
-import { ArrowUpRight, Github, Linkedin } from 'lucide-react'
+import { ArrowRight, GitPullRequest, Github, Linkedin } from 'lucide-react'
 import { SectionHeading } from '../components/SectionHeading'
 
 const people = [
@@ -26,9 +27,9 @@ export function Contributors() {
     <div className="page-width">
       <div className="section-intro">
         <SectionHeading id="contributors-title" eyebrow="Contributors" title={<>Built in the <span>open.</span></>}/>
-        <a className="text-link" href="https://github.com/Tanish15-gif/netreact-devrunner/blob/main/CONTRIBUTING.md" target="_blank" rel="noreferrer">
-          <Github size={18}/> Contribution guide <ArrowUpRight size={16}/>
-        </a>
+        <Link className="button contribute-button" to="/docs/contribute/">
+          <GitPullRequest size={17}/> How to contribute <ArrowRight size={16}/>
+        </Link>
       </div>
       <div className="people grid gap-5 md:grid-cols-2">{people.map(person=><Person key={person.github} {...person}/>)}</div>
     </div>

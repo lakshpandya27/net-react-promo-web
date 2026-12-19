@@ -1,4 +1,5 @@
 node_modules/
 dist/
 reference/
-tests/
+tests/*
+!tests/*.test.mjs

@@ -1,0 +1,30 @@
+.link-preview[role=group]{
+  min-height:0;
+  position:fixed;z-index:90;display:flex;align-items:center;gap:9px;
+  width:max-content;max-width:min(390px,calc(100vw - 30px));padding:6px 7px 6px 11px;
+  border:1px solid color-mix(in srgb,var(--accent) 20%,var(--line));border-radius:13px;
+  background:color-mix(in srgb,var(--panel) 70%,var(--bg));color:var(--ink);
+  font:500 14px/1.4 Geist,sans-serif;letter-spacing:-.01em;
+  box-shadow:0 8px 26px #03031426,0 2px 8px #03031420
+}
+/* Keep the pointer over the preview while it crosses the gap from the link. */
+.link-preview:before{content:"";position:absolute;inset-inline:0;height:9px}
+.link-preview[data-side=above]:before{top:100%}
+.link-preview[data-side=below]:before{bottom:100%}
+.link-preview .destination-icon{
+  flex:none;display:grid;place-items:center;width:27px;height:27px;
+  border-radius:8px;background:color-mix(in srgb,var(--ink) 8%,transparent)
+}
+.destination-icon .net-mark{width:23px;height:23px;font-size:9px}
+.destination-icon[data-host="react.dev"]{color:#32bada}
+.destination-icon[data-host="angular.dev"]{color:#ff3868}
+.destination-icon svg{max-width:20px;max-height:20px}
+.link-preview a{display:flex;align-items:center;gap:8px;min-width:0;color:inherit}
+.link-preview a span{
+  overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+  text-decoration:underline dotted var(--muted);text-underline-offset:4px;padding-block:5px
+}
+.link-preview a svg{flex:none}
+.link-preview a:hover,.link-preview .copy-button:hover{color:var(--accent)}
+.link-preview .copy-button{width:33px;height:33px;min-width:33px;flex-basis:33px}
+.link-preview .copy-button:has([role=status]:not(:empty)){color:var(--accent)}

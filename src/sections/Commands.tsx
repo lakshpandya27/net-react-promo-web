@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useState } from 'react'
 import { ArrowRight, Code2, Download, FileCode2, Flame, Play, SlidersHorizontal, Terminal } from 'lucide-react'
 import { CopyButton } from '../components/CopyButton'
@@ -19,7 +20,7 @@ const hints:Record<string,string[]> = {
   quickstart:['Install the CLI','Detect projects','Check your setup','Launch both services'],
   watch:['Watch the API with the frontend','Watch just the API'],
   config:['Validate the file','Start this configuration'],
-  commands:['Check dependencies','Run the frontend alone','Show runtime and paths','Print the installed version'],
+  commands:['Check dependencies','Run the frontend alone','Combine logs without tabs','Show runtime and paths','Print the installed version'],
   session:['Check service states','Restart the API','Build the frontend','List session commands'],
   update:['Fetch the latest stable release','Confirm the version']
 }
@@ -31,7 +32,7 @@ export function Commands() {
   return <section className="section page-width" id="commands" aria-labelledby="commands-title">
     <div className="section-intro">
       <SectionHeading id="commands-title" eyebrow="Command reference" title={<>Find the right <span>command.</span></>}/>
-      <a href="./docs.html#shortcuts" className="text-link">Keyboard shortcuts <ArrowRight size={16}/></a>
+      <Link to="/docs/shortcuts/" className="text-link">Keyboard shortcuts <ArrowRight size={16}/></Link>
     </div>
     <div className="commands-window">
       <div className="command-tabs" role="group" aria-label="Command examples">

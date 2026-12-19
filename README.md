@@ -20,7 +20,7 @@ npm run build
 npm run preview
 ```
 
-The build checks TypeScript and produces a static site with three entry points, `dist/index.html`, `dist/docs.html` and `dist/playground.html`. Serve that folder over HTTP or HTTPS. Asset URLs are relative to support project subpaths. Clipboard access requires a secure context such as localhost or HTTPS.
+The build checks TypeScript and bundles one React Router app. Serve the entire `dist` folder over HTTP or HTTPS. The Vite build writes directory indexes for `/docs/`, `/playground/`, all Docs topics and individual releases. GitHub Pages can load each URL directly. The old `.html` bookmarks redirect to the new routes. Asset URLs are relative to support project subpaths. Clipboard access requires a secure context such as localhost or HTTPS.
 
 ## Presentation walkthrough
 
@@ -29,7 +29,8 @@ The build checks TypeScript and produces a static site with three entry points, 
 3. Open Quick start on the homepage. Use the independent configuration builder to customize both working directories and download the YAML.
 4. Show the difference between shell commands and in-session controls in the command reference.
 5. Open Docs → Project detection. Select Orders.Api and the mobile client. The example shows how init records the chosen project file and the Expo start script. The browser only uses sample data.
-6. Visit the repository for the actual process supervision implementation and license.
+6. Open Contributors → How to contribute. Enter a sample GitHub username to customize the clone command and the pull request comparison. This field works locally.
+7. Visit the repository for the actual process supervision implementation and license.
 
 The site does not validate files on disk. Review generated YAML before using it in a real project. The CLI's `netreact doctor` checks the installed environment.
 
@@ -39,11 +40,15 @@ Each stack has its own in-memory sample with two ASP.NET Core projects. During i
 
 Use `help` to see the supported subset of NetReact commands. The playground also provides `ls`, `cat PATH`, `start NAME`, `stop NAME` and `exit` as practice controls. Use the up and down arrows for history, Tab to complete suggested commands, and left and right arrows at an empty session prompt for service logs.
 
-Run `node --test tests/playground.test.mjs` with Node 24 or later to check the command logic.
+Try `netreact start --plain --config ./configs/dev.yaml` in any fresh sample. The preset uses Orders.Api. Press Ctrl+C to end the combined log stream. After choosing Store.Api in `netreact init`, a normal `netreact start` still uses Store.Api. Only files in the sample workspace are available.
+
+In Docs, press Ctrl+K, Cmd+K or / to search, use arrow keys to move through results, Enter to open and Escape to clear. Version history is at `/docs/release/`. Link directly to an entry with `/docs/release/0.7.1/`.
+
+Run `npm test` with Node 24 or later to check the command logic, search and release ordering.
 
 ## Maintenance
 
-- Update release references in `index.html` and `src/sections/Hero.tsx` and `src/docs.tsx`. Review the download milestone in `src/sections/FinalCta.tsx` for future releases.
+- Add releases to `src/data/releases.ts` newest first using the published NuGet dates and package notes or README. This snapshot powers the Docs and Playground version labels. Check release references in `index.html` and `src/sections/Hero.tsx`. The footer reads the all-version download count from NuGet on page load. Keep the offline count and its date together in `src/sections/DownloadMeter.tsx`.
 - Edit log samples, features and common questions in `src/data/content.ts`.
 - The hero illustration is drawn by `src/components/Waves.tsx`. The two-panel comparison uses a generated illustration. Geist and JetBrains Mono are distributed with their license files in `public/fonts`.
 - [NetReact CLI source and documentation](https://github.com/Tanish15-gif/netreact-devrunner)
