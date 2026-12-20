@@ -1,0 +1,14 @@
+.hero-copy .release-panel{width:min(535px,92vw);text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);box-shadow:0 32px 90px #03031455}
+.release-panel>div{padding:clamp(19px,4vw,32px);background:radial-gradient(ellipse at top left,#805af31c,transparent 65%)}
+.release-top,.release-top span,.release-panel a,.release-command{display:flex;align-items:center;gap:9px}
+.release-top,.release-command{justify-content:space-between}
+.release-top span{font:500 13px var(--mono);color:var(--accent)}
+.release-top button{border-radius:8px;padding:7px;color:var(--muted);border:1px solid var(--line)}
+.release-top button:hover{color:var(--ink);background:var(--line)}
+.release-panel h2{font-size:clamp(24px,4vw,32px);letter-spacing:-.045em;font-weight:650;margin-block:16px 10px}
+.release-panel p{color:var(--muted);font-size:15px;line-height:1.65}
+.release-panel a{width:fit-content;color:var(--accent);font-size:14px;font-weight:550;margin-top:14px}
+.release-panel h3{font-size:14px;margin:26px 0 10px;font-weight:550}
+.release-command{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px 9px 14px;font-size:13px;overflow-wrap:anywhere}
+.release-panel .release-history{margin-top:25px}
+.release-panel a:hover{color:var(--ink)}

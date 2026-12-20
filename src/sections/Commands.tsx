@@ -5,7 +5,7 @@ import { CopyButton } from '../components/CopyButton'
 import { SectionHeading } from '../components/SectionHeading'
 import { commandExamples } from '../data/content'
 
-const examples = [...commandExamples, {
+export const examples = [...commandExamples, {
   id:'session', label:'Session controls', title:'Control a running session',
   description:'Type these in the NetReact tab. Build may ask to stop a service first.',
   code:'status\nrestart backend\nbuild frontend\nhelp'
@@ -16,7 +16,7 @@ const examples = [...commandExamples, {
 }]
 
 const icons = [Play, Flame, FileCode2, Code2, SlidersHorizontal, Download]
-const hints:Record<string,string[]> = {
+export const hints:Record<string,string[]> = {
   quickstart:['Install the CLI','Detect projects','Check your setup','Launch both services'],
   watch:['Watch the API with the frontend','Watch just the API'],
   config:['Validate the file','Start this configuration'],
@@ -32,7 +32,7 @@ export function Commands() {
   return <section className="section page-width" id="commands" aria-labelledby="commands-title">
     <div className="section-intro">
       <SectionHeading id="commands-title" eyebrow="Command reference" title={<>Find the right <span>command.</span></>}/>
-      <Link to="/docs/shortcuts/" className="text-link">Keyboard shortcuts <ArrowRight size={16}/></Link>
+      <Link to="/docs/cli/" className="text-link">Full CLI reference <ArrowRight size={16}/></Link>
     </div>
     <div className="commands-window">
       <div className="command-tabs" role="group" aria-label="Command examples">

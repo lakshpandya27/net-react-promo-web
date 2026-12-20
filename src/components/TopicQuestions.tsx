@@ -12,6 +12,31 @@ type TopicId = typeof chapters[number][0]
 type Question = { question:string; answer:string; icon:LucideIcon; link:string; to:string }
 
 const questions: Record<TopicId, Question[]> = {
+  react: [
+    {question:'Does my folder have to be named web?',answer:'Use any folder with a package.json and a dev script. Check the frontend workingDirectory after detection.',icon:FolderSearch,link:'See detection rules',to:docsPath('detection')},
+    {question:'How do I start just Vite?',answer:'Run netreact start frontend from the project root if the service is named frontend.',icon:Play,link:'See service selection',to:'/docs/cli/#cmd-service'},
+    {question:'Why does Vite show a proxy error?',answer:'Check that the API is running and compare its listening address with the proxy target in your Vite config.',icon:Network,link:'Inspect service logs',to:docsPath('launch')}
+  ],
+  angular: [
+    {question:'Which script does Angular use?',answer:'NetReact looks for angular.json and a start script in package.json. In this example npm start runs ng serve.',icon:Package,link:'Inspect the workspace',to:'#guide-project'},
+    {question:'Can I run only the API?',answer:'Run netreact start backend with the generated configuration. This leaves the Angular process out of the session.',icon:SquareTerminal,link:'Open the CLI reference',to:docsPath('cli')},
+    {question:'What if port 4200 is busy?',answer:'Stop the application using it or choose a free frontend port in your configuration.',icon:Network,link:'Review port conflicts',to:'/docs/troubleshooting/#busy-port'}
+  ],
+  expo: [
+    {question:'Which address opens the app?',answer:'The exp:// address belongs to Metro in this example. The HTTP address belongs to your ASP.NET Core API.',icon:Globe,link:'Check the output',to:'#guide-output'},
+    {question:'Why does localhost fail on my phone?',answer:'On a physical phone, localhost points to the phone itself. Use an API address the device can reach.',icon:Network,link:'Check the connection',to:'#guide-debug'},
+    {question:'Does NetReact install Expo?',answer:'Start with an existing Expo project. Install its npm dependencies before running netreact doctor.',icon:Download,link:'Review the steps',to:'#guide-steps'}
+  ],
+  cli: [
+    {question:'Where do I type restart backend?',answer:'Switch to the NetReact tab inside a running interactive session and enter restart backend without a netreact prefix.',icon:RefreshCw,link:'See the restart example',to:'/docs/cli/#cmd-restart'},
+    {question:'How can I keep logs in scrollback?',answer:'Use netreact start --plain for labelled output. The interactive dashboard and its shortcuts are unavailable in this mode.',icon:SquareTerminal,link:'See plain mode',to:'/docs/cli/#cmd-plain'},
+    {question:'Can I check a second config?',answer:'Run netreact validate --config configs/dev.yaml. Relative service paths start in the folder holding that file.',icon:FileCode2,link:'Read about configuration',to:'/docs/configuration/#custom-config'}
+  ],
+  internals: [
+    {question:'Is a running API ready yet?',answer:'A process can start before it accepts requests. Configure readyUrl to wait for a successful HTTP response.',icon:Network,link:'Check readiness',to:'#probe'},
+    {question:'Can the frontend survive an API crash?',answer:'In the interactive dashboard, yes. You can restart just the API. Plain mode stops the other processes when one exits.',icon:RefreshCw,link:'Try the crash scenario',to:'/playground/?scenario=crash'},
+    {question:'Who owns the logs?',answer:'Each process writes its own output. NetReact reads both streams and attaches the service name to each line.',icon:ListFilter,link:'Explore the log controls',to:docsPath('shortcuts')}
+  ],
   install: [
     { question:'Which SDK do I need?', icon:Download, link:'Check your setup', to:docsPath('troubleshooting'),
       answer:'Use .NET 10 or 11 for NetReact. Your API may need another SDK or runtime too. Run dotnet --list-sdks to see what’s installed.' },
@@ -71,6 +96,14 @@ const questions: Record<TopicId, Question[]> = {
       answer:'A service can fail before it binds to a port. Check the first error in its log and see whether another process is using that port.' },
     { question:'How do I isolate a failure?', icon:CircleHelp, link:'Run services', to:docsPath('launch'),
       answer:'Run netreact doctor first. Then start only the failing service, for example netreact start backend --plain, to read its output on its own.' },
+  ],
+  errors: [
+    { question:'Which log should I read first?', icon:Search, link:'See a crash example', to:'/why/',
+      answer:'Check the Services panel with Ctrl+U. If the API exited and the frontend reports a proxy error, read the .NET exception first.' },
+    { question:'Do I need to restart both apps?', icon:RefreshCw, link:'Practice a restart', to:'/playground/?scenario=crash',
+      answer:'When only the API fails, fix the cause and run restart backend in the NetReact tab. Your frontend can keep running.' },
+    { question:'What if neither service starts?', icon:Wrench, link:'Check startup', to:docsPath('troubleshooting'),
+      answer:'Run netreact doctor from the project root. Check the configuration path and the npm script before starting again.' },
   ],
   release: [
     { question:'How do I check my version?', icon:Tag, link:'Installation', to:docsPath('install'),

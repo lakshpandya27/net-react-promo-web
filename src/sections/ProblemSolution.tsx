@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Layers, TerminalSquare } from 'lucide-react'
+import { ArrowRight, Layers, TerminalSquare } from 'lucide-react'
 import { SectionHeading } from '../components/SectionHeading'
 
 export function ProblemSolution() {
@@ -23,7 +23,10 @@ export function ProblemSolution() {
           </figcaption>
         </figure>
       </div>
-      <Link className="text-link comparison-link" to="/playground/"><TerminalSquare size={17}/> Try the playground</Link>
+      <div className="comparison-link flex flex-wrap gap-x-8">
+        <Link className="text-link" to="/playground/?scenario=crash"><TerminalSquare size={17}/> Recover a crashed API</Link>
+        <Link className="text-link" to="/why/">See how to recover from a crash <ArrowRight size={16}/></Link>
+      </div>
     </section>
   )
 }

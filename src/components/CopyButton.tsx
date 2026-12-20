@@ -21,10 +21,11 @@ export function CopyButton({ text, label = 'Copy command', compact = false }: Co
     clearTimeout(timer.current)
     timer.current = window.setTimeout(()=>setNotice(''),2000)
   }
-  const Icon = !notice ? Copy : notice==='Copied' ? Check : X
+  const copied = notice === 'Copied'
+  const Icon = !notice ? Copy : copied ? Check : X
   return <button className="copy-button" type="button" onClick={copy} aria-label={label} title={label}>
     <Icon size={16} aria-hidden="true"/>
     {!compact && label}
-    <span role="status">{notice}</span>
+    <span role="status" className={notice && !copied ? 'copy-error' : 'sr-only'}>{notice}</span>
   </button>
 }

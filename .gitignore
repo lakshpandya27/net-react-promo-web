@@ -3,3 +3,4 @@ dist/
 reference/
 tests/*
 !tests/*.test.mjs
+Documentation/

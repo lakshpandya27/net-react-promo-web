@@ -33,7 +33,13 @@ export function Features() {
       </div>)}</dl>
     </dialog>
     <div className="features-grid grid md:grid-cols-2 lg:grid-cols-3">
-      {features.map(({icon:Icon,title,description,shortcut,docs})=><article key={title}>
+      {features.map(({icon:Icon,title,description,shortcut,docs})=><article key={title}
+        onPointerMove={({currentTarget:tile,clientX,clientY,pointerType})=>{
+          if(pointerType==='touch') return
+          const rect=tile.getBoundingClientRect()
+          tile.style.setProperty('--spot-x',clientX-rect.left+'px')
+          tile.style.setProperty('--spot-y',clientY-rect.top+'px')
+        }}>
         <div className="flex items-center justify-between">
           <span className="feature-icon"><Icon size={22} aria-hidden="true"/></span>
           <kbd>{shortcut}</kbd>

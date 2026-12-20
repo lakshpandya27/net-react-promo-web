@@ -10,11 +10,29 @@ import { ProblemSolution } from './sections/ProblemSolution'
 import { Stacks } from './sections/Stacks'
 import { StatsFaq } from './sections/StatsFaq'
 import { Workflow } from './sections/Workflow'
+import { WorkflowDiagram } from './sections/WorkflowDiagram'
+import { ProjectStats } from './sections/DownloadMeter'
 import type { FrontendStackName } from './types'
+import { frontendStackNames } from './data/content'
+
+const stackKey='netreact:frontend'
+let lastStack: FrontendStackName | undefined
+function initialStack():FrontendStackName{
+  if (lastStack) return lastStack
+  try{
+    const saved=sessionStorage.getItem(stackKey)
+    return frontendStackNames.find(name=>name===saved)??'React'
+  }catch{return 'React'}
+}
 
 export default function App() {
   const { theme, toggleTheme } = useTheme()
-  const [stackName,setStackName] = useState<FrontendStackName>('React')
+  const [stackName,selectStack] = useState(initialStack)
+  function setStackName(name:FrontendStackName){
+    lastStack = name
+    selectStack(name)
+    try{sessionStorage.setItem(stackKey,name)}catch{ /* Selection still works without browser storage. */ }
+  }
   const stack = {stackName,setStackName}
   return (
     <>
@@ -26,12 +44,14 @@ export default function App() {
           <div className="hero-cover">
             <Stacks />
             <ProblemSolution />
+            <WorkflowDiagram {...stack}/>
             <Features />
           </div>
         </div>
         <Workflow {...stack} />
         <Commands />
         <StatsFaq />
+        <ProjectStats/>
         <Contributors />
       </main>
       <Footer />

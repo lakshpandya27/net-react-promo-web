@@ -15,8 +15,12 @@ function pagesRoutes():Plugin {
     writeBundle({dir}){
       if(!dir) throw Error('Expected a static output directory')
       const entry=readFileSync(join(dir,'index.html'),'utf8')
+      // A missing URL can have any depth, so its assets need a fixed site root.
+      const repo=process.env.GITHUB_REPOSITORY?.split('/')[1]
+      const prefix=repo && !repo.endsWith('.github.io')?'/'+encodeURIComponent(repo)+'/':'/'
+      writeFileSync(join(dir,'404.html'),entry.replaceAll('="./','="'+prefix))
       const routes=[
-        '/playground/',
+        '/playground/', '/why/',
         ...chapters.map(([id])=>docsPath(id)),
         ...releases.map(({version})=>docsPath('release/'+version))
       ]

@@ -6,6 +6,17 @@ export const customConfig = 'configs/dev.yaml'
 const customStart = 'netreact start --config ./'+customConfig
 const services = ['backend', 'frontend'] as const
 export type Service = typeof services[number]
+export const scenarios = {
+  crash: 'API crash',
+  port: 'Port already in use',
+  dependencies: 'Missing npm dependencies',
+  compile: 'Frontend compile error',
+  reload: 'Hot Reload restart',
+} as const
+export type Scenario = keyof typeof scenarios
+const failureService: Record<Scenario,Service> = {
+  crash:'backend',port:'backend',dependencies:'frontend',compile:'frontend',reload:'backend',
+}
 type Files = Record<string,string>
 type Tone = 'input'|'ok'|'error'|'hint'|'plain'
 type Line = {tone:Tone; text:string}
@@ -17,6 +28,9 @@ export type Workspace = {
   history: string[]
   logs: Record<Service,string[]>
   startup?: 'building'|'starting'
+  queuedFailure?: Scenario
+  failure?: Scenario
+  repaired?: boolean
   running: Record<Service,boolean>
   targets: Service[]
   pending: Service[]
@@ -95,6 +109,8 @@ export function examples(w:Workspace) {
   if(w.candidates.length) return w.candidates.map(projectName)
   if(w.pending.length) return ['y','n']
   if(w.plain) return ['Ctrl+C']
+  if(w.failure==='reload') return ['y','n','a','v','restart backend']
+  if(w.failure) return ['status','restart '+failureService[w.failure],'exit']
   if(w.targets.length) return ['status', ...w.targets.map(s=>'restart '+s), 'build all','validate','exit','help']
   if(!w.files[config]) return ['netreact init',customStart,'ls','netreact --version','help']
   return ['netreact start','netreact doctor','netreact validate','netreact start --watch','netreact start --plain',customStart,'cat '+config]
@@ -139,7 +155,95 @@ export function execute(prev:Workspace,raw:string):Workspace {
   return next
 }
 
+export function frontendFile(name:FrontendStackName){
+  return {React:'web/src/App.tsx',Angular:'web/src/app.component.ts',Expo:'mobile/App.tsx'}[name]
+}
+
+function diagnostic(w:Workspace,scenario:Scenario){
+  switch(scenario){
+    case 'crash': return 'Unhandled exception. System.IO.IOException: A background worker lost its connection.\nProcess exited with code 1.'
+    case 'port': return 'System.IO.IOException: Failed to bind to address '+endpoint(w,'backend')+': address already in use.'
+    case 'dependencies': return 'npm error '+({React:'vite',Angular:'ng',Expo:'expo'}[w.name])+': command not found. Local node_modules is missing.'
+    case 'compile': return ({
+      React:'[vite] Internal server error: src/App.tsx:2:26 – Expected corresponding JSX closing tag for <main>.',
+      Angular:'✘ [ERROR] NG5002: Unexpected closing tag "div" in src/app.component.ts:3.',
+      Expo:'Metro bundling failed. SyntaxError: App.tsx:4:26 – Expected corresponding JSX closing tag for <Text>.',
+    })[w.name]
+    case 'reload': return 'dotnet watch ⌚ Unable to apply hot reload because of a rude edit.\nRestart the app? Yes (y) / No (n) / Always (a) / Never (v)'
+  }
+}
+
+export function failureStatus(w:Workspace,id:Service){
+  if(!w.failure || failureService[w.failure]!==id) return
+  if(w.repaired || !w.running[id]) return w.repaired?'Stopped':'Failed'
+  return w.failure==='reload'?'Restart required':'Compile error'
+}
+
+// Incidents affect only the sample workspace. A running server can still fail to compile an edit.
+function reportFailure(w:Workspace,scenario:Scenario){
+  w.failure=scenario
+  const id=failureService[scenario]
+  const text=diagnostic(w,scenario)
+  if(scenario==='compile'){
+    const path=frontendFile(w.name)
+    w.files={...w.files,[path]:w.files[path].replace(/<\/(main|Text)>/,w.name==='Expo'?'</View>':'</div>')}
+  }else if(scenario!=='reload') w.running[id]=false
+  w.logs[id]=[...w.logs[id],text].slice(-200)
+  w.lines.push({tone:'error',text:'['+id+'] '+text})
+}
+
+function resolveFailure(w:Workspace){
+  w.lines.push({tone:'ok',text:'Recovered · '+scenarios[w.failure!]+' resolved.'})
+  w.failure=undefined
+  w.repaired=undefined
+}
+
+export function simulateFailure(prev:Workspace,scenario:Scenario):Workspace {
+  if(prev.startup || prev.pending.length || prev.candidates.length || prev.failure) return prev
+  const w={...prev,lines:prev.lines.slice(-350),logs:{...prev.logs},running:{...prev.running}}
+  if(w.targets.length===2 && !w.plain && w.running.backend && w.running.frontend && (scenario!=='reload'||w.watch)){
+    reportFailure(w,scenario)
+    return w
+  }
+  const useCustom=w.activeConfig===customConfig
+  const watch=w.watch || scenario==='reload'
+  let setup=w.targets.length?execute(w,'exit'):w
+  if(!useCustom && !setup.files[config]) setup=execute(execute(setup,'netreact init'),'1')
+  const start=submitCommand(setup,(useCustom?customStart:'netreact start')+(watch?' --watch':''))
+  return {...start,queuedFailure:scenario}
+}
+
+// These actions represent edits, package installation and freeing a port outside the CLI.
+export function repairSample(prev:Workspace):Workspace{
+  const scenario=prev.failure
+  if(!scenario || prev.repaired || prev.pending.length || scenario==='crash' || scenario==='reload') return prev
+  const w:Workspace={...prev,lines:[...prev.lines],logs:{...prev.logs},repaired:true}
+  const id=failureService[scenario]
+  const file=frontendFile(w.name)
+  let text:string
+  if(scenario==='compile'){
+    w.files={...w.files,[file]:sample(w.name)[file]}
+    text='Saved '+file+'.'
+    if(w.running.frontend) text+=' '+({React:'[vite] hmr update /src/App.tsx',Angular:'Application bundle generation complete.',Expo:'Metro bundling complete.'}[w.name])
+  }else if(scenario==='port') text='Stopped the conflicting sample process. Port '+new URL(endpoint(w,id)).port+' is free.'
+  else text='~/Store/'+(w.name==='Expo'?'mobile':'web')+' $ npm install\nDependencies installed.'
+  w.logs[id]=[...w.logs[id],text].slice(-200)
+  w.lines.push({tone:'ok',text})
+  if(w.running[id]) resolveFailure(w)
+  return w
+}
+
+function blocked(w:Workspace,id:Service){
+  const scenario=w.failure
+  return scenario && failureService[scenario]===id && !w.repaired && scenario!=='crash' && scenario!=='reload' ? scenario : undefined
+}
+
 function runService(w:Workspace,id:Service){
+  const issue=blocked(w,id)
+  if(issue && issue!=='compile'){
+    reportFailure(w,issue)
+    return
+  }
   w.running[id]=true
   const url=endpoint(w,id)
   const lines=id==='backend'
@@ -151,6 +255,8 @@ function runService(w:Workspace,id:Service){
   }else{
     w.lines.push({tone:'ok',text:(id==='backend'?projectName(w.api):w.name)+'   '+url})
   }
+  if(issue==='compile') reportFailure(w,issue)
+  else if(w.failure && failureService[w.failure]===id) resolveFailure(w)
 }
 
 function launchMessage(w:Workspace){
@@ -165,7 +271,16 @@ export function advanceStartup(prev:Workspace):Workspace {
     w.lines.push({tone:'ok',text:'Build succeeded.'},{tone:'plain',text:launchMessage(w)})
   }else{
     w.startup=undefined
-    for(const id of w.targets) runService(w,id)
+    const incident=w.queuedFailure
+    w.queuedFailure=undefined
+    for(const id of w.targets){
+      if((incident==='dependencies'||incident==='port') && failureService[incident]===id) continue
+      runService(w,id)
+    }
+    if(incident){
+      reportFailure(w,incident)
+      return w
+    }
     w.lines.push({tone:'hint',text:w.plain?'Press Ctrl+C to stop all services.':'Open a service tab for logs. Try status, restart '+w.targets[0]+', build all or exit.'})
   }
   return w
@@ -177,6 +292,9 @@ export function submitCommand(prev:Workspace, raw:string):Workspace {
   const w:Workspace={...prev,history:[...prev.history,input].slice(-100),lines:prev.lines.slice(-350),
     logs:{...prev.logs},running:{...prev.running}}
   const cmd=input.toLowerCase().replace(/\s+/g,' ')
+  if(w.failure==='dependencies' && !w.pending.length && !w.repaired && (cmd==='npm install'||cmd==='npm i')){
+    return repairSample(w)
+  }
   if(prev.startup && !['ctrl+c','exit','cancel'].includes(cmd)) return prev
   const print=(text:string,tone:Tone='plain')=>{w.lines.push({text,tone});return w}
   const fail=(text:string)=>print(text,'error')
@@ -191,6 +309,12 @@ export function submitCommand(prev:Workspace, raw:string):Workspace {
     for(const id of ids){
       if(w.running[id]) stop(id)
       const result=id==='backend'?'dotnet build '+w.api:'npm run build'
+      const issue=blocked(w,id)
+      if(issue && issue!=='port'){
+        writeLog(id,'> '+result)
+        reportFailure(w,issue)
+        continue
+      }
       writeLog(id,'> '+result,'Build succeeded.')
       print('['+id+'] '+result+'   Build succeeded.','ok')
     }
@@ -204,6 +328,14 @@ export function submitCommand(prev:Workspace, raw:string):Workspace {
   }
   if(cmd==='exit' || cmd==='ctrl+c' || w.startup){
     w.startup=undefined
+    w.queuedFailure=undefined
+    if(w.failure==='compile'){
+      const file=frontendFile(w.name)
+      w.files={...w.files,[file]:sample(w.name)[file]}
+    }
+    if(w.failure) print('Simulation ended. Sample conditions reset.','hint')
+    w.failure=undefined
+    w.repaired=undefined
     w.targets.filter(s=>w.running[s]).forEach(stop)
     w.targets=[]
     w.pending=[]
@@ -248,8 +380,17 @@ export function submitCommand(prev:Workspace, raw:string):Workspace {
       'netreact init       Detect the sample projects and write devrunner.yaml\nnetreact doctor     Check the sample environment\nnetreact validate   Check the generated config\nnetreact start      Start both services or specify backend or frontend\n                    Add --watch for .NET Hot Reload or --plain for combined logs\n--config PATH       Use ./configs/dev.yaml with start, doctor or validate\nPlayground helpers: ls, cat PATH, clear, ↑ ↓ history, Tab to complete')
   }
   if(session){
+    if(w.failure==='reload' && ['y','yes','a','n','no','v'].includes(cmd)){
+      if(['n','no','v'].includes(cmd)) return print('Changes were not applied. Restart the backend to load the new code.','hint')
+      if(w.running.backend) stop('backend')
+      runService(w,'backend')
+      return w
+    }
     if(cmd==='status'){
-      w.targets.forEach(s=>print(s.padEnd(10)+(w.running[s]?'Running   '+endpoint(w,s):'Stopped'),w.running[s]?'ok':'hint'))
+      w.targets.forEach(s=>{
+        const problem=failureStatus(w,s)
+        print(s.padEnd(10)+(problem || (w.running[s]?'Running   '+endpoint(w,s):'Stopped')),problem?'error':w.running[s]?'ok':'hint')
+      })
       return w
     }
     if(cmd==='validate') return print(w.activeConfig+' is valid.','ok')
@@ -309,4 +450,48 @@ export function submitCommand(prev:Workspace, raw:string):Workspace {
   if(w.watch) print('.NET Hot Reload enabled.','hint')
   w.startup=w.targets.includes('backend')?'building':'starting'
   return print(w.startup==='building'?'Building '+w.api.split('/').pop()+'…':launchMessage(w))
+}
+
+// Describe only predefined sample choices. Never share terminal input or replay commands from a URL.
+export function sessionQuery(w:Workspace){
+  const params=new URLSearchParams({stack:w.name.toLowerCase()})
+  const api=configuredApi(w.files,config)
+  if(api) params.set('api',projectName(api))
+  if(w.candidates.length) params.set('choose','1')
+  if(w.activeConfig===customConfig) params.set('config','custom')
+  if(w.targets.length) params.set('run',w.targets.length===2?'all':w.targets[0])
+  if(w.watch) params.set('watch','1')
+  if(w.plain) params.set('plain','1')
+  const scenario=w.failure || w.queuedFailure
+  if(scenario) params.set('scenario',scenario)
+  if(w.repaired) params.set('repaired','1')
+  if(!w.startup){
+    for(const id of w.targets) if(!w.running[id]) params.append('stopped',id)
+  }
+  return params.toString()
+}
+
+export function restoreSession(initial:Workspace,query:string){
+  const params=new URLSearchParams(query)
+  const api=findApis(initial.files).find(file=>projectName(file)===params.get('api'))
+  let w=api?execute(execute(initial,'netreact init'),projectName(api)):initial
+  if(!api && params.get('choose')==='1') return execute(w,'netreact init')
+  const custom=params.get('config')==='custom'
+  const watch=params.get('watch')==='1'
+  const scenario=params.get('scenario')
+  const run=params.get('run')
+  if(scenario && Object.hasOwn(scenarios,scenario)){
+    if(custom) w.activeConfig=customConfig
+    w.watch=watch
+    w=simulateFailure(w,scenario as Scenario)
+  }else if((api||custom) && ['all','backend','frontend'].includes(run??'')){
+    const target=run==='backend'||run==='frontend'?' '+run:''
+    w=submitCommand(w,(custom?customStart:'netreact start')+target+(watch?' --watch':'')+(params.get('plain')==='1'?' --plain':''))
+  }
+  if(params.has('stopped')||params.has('repaired')){
+    while(w.startup) w=advanceStartup(w)
+    if(params.get('repaired')==='1') w=repairSample(w)
+    for(const id of w.targets) if(params.getAll('stopped').includes(id) && w.running[id] && !w.plain) w=execute(w,'stop '+id)
+  }
+  return w
 }

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { ArrowRight, GitPullRequest, Github, Linkedin } from 'lucide-react'
 import { SectionHeading } from '../components/SectionHeading'
 
-const people = [
+export const people = [
   {name:'Tanish Gupta', initials:'TG', linkedin:'tanish-gupta09', github:'Tanish15-gif', avatar:205405399, role:'Creator & maintainer'},
   {name:'Lakshmana Pandian', initials:'LP', linkedin:'lakshmana-pandian', github:'lakshpandya27', avatar:138810697, role:'Contributor'},
 ]

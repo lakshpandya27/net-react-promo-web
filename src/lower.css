@@ -54,10 +54,6 @@ kbd{font:12px var(--mono);color:var(--muted);padding:4px 9px;border:1px solid va
 .config-example-file{display:flex;justify-content:space-between;align-items:center;background:#191b2e;padding:5px 18px 5px 26px;font-size:13px;color:#c8c9df}
 .config-example-file .copy-button{color:#b3b9d4}
 .config-example-code pre{padding:21px 22px 22px;overflow:auto}
-.config-example-code code>span{display:block}
-.config-example-code code>span:nth-child(3),.config-example-code code>span:nth-child(7){color:#b795ff}
-.config-example-code code>span:nth-child(4n+2):not(:nth-child(2)){color:#72dfed}
-.config-line-number{display:inline-block;width:28px;user-select:none;color:#828ba9}
 .config-area code{font-family:var(--mono)}
 .config-area>p:not(.eyebrow){font-size:14px;margin:18px 0 5px}
 #commands{border:0}
@@ -68,8 +64,8 @@ kbd{font:12px var(--mono);color:var(--muted);padding:4px 9px;border:1px solid va
 summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-size:17px;letter-spacing:-.018em;font-weight:550;gap:24px}
 summary::-webkit-details-marker{display:none}
 summary svg{flex:none;transition:transform .2s;color:var(--muted)}
-details[open] svg{transform:rotate(45deg);color:var(--accent)}
-details p{padding-right:38px}
+details[open] summary svg{transform:rotate(45deg);color:var(--accent)}
+.faq-list details p{padding-right:38px}
 .people svg{color:var(--muted)}
 .people a:hover{border-color:var(--accent)}
 .avatar{width:54px;height:54px;display:grid;place-items:center;background:linear-gradient(120deg,#338bff,#683dd9);border-radius:50%;color:white;font-weight:650}
@@ -104,7 +100,6 @@ details p{padding-right:38px}
   .features-grid h3{margin-top:18px}
   .config-example-code,.step-command{font-size:12px}
   .config-example-code pre{padding-inline:10px}
-  .config-line-number{width:21px}
   .split-layout li{gap:10px}
   .avatar{width:42px;height:42px}
   .faq-list summary{font-size:16px}
@@ -125,7 +120,7 @@ details p{padding-right:38px}
 .config-example-file a{padding:10px;border-radius:7px}
 .config-example-file a:hover{background:#ffffff15;color:white}
 .copy-button{position:relative}
-.copy-button [role=status]:not(:empty){position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%);background:#292948;color:white;font:13px/1.5 Geist;padding:7px 10px;border-radius:6px;white-space:nowrap;z-index:2}
+.copy-button .copy-error{position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%);background:#292948;color:white;font:13px/1.5 Geist;padding:7px 10px;border-radius:6px;white-space:nowrap;z-index:2}
 .config-area:has(.folders[open]){position:static}
 @media(min-width:701px) and (max-height:820px){
   .hero-section{padding-top:37px}

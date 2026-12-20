@@ -5,23 +5,27 @@ import { searchTopics, type SearchTopic } from './docSearch'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { chapters, docsPath } from './routes'
 import { Brand } from './components/Brand'
-import { Menu, PanelLeftClose, PanelLeftOpen, SquareTerminal, Github, Package, Search, X, ArrowUpRight, BookOpen, Check, ChevronRight, FileCode2, Download, FolderSearch, SlidersHorizontal, Play, Keyboard, LifeBuoy, Tag, GitPullRequest } from 'lucide-react'
+import { Menu, PanelLeftClose, PanelLeftOpen, SquareTerminal, Package, Search, X, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check, ChevronRight, FileCode2, Download, FolderSearch, SlidersHorizontal, Play, Keyboard, LifeBuoy, Bug, Tag, GitPullRequest } from 'lucide-react'
 import { TopicQuestions } from './components/TopicQuestions'
+import { ErrorGuide } from './components/ErrorGuide'
+import { DocFeedback } from './components/DocFeedback'
 import { ContributionGuide } from './sections/ContributionGuide'
-import { HeaderActions, github } from './components/Header'
-import { CopyButton } from './components/CopyButton'
+import { HeaderActions } from './components/Header'
+import { Network, Terminal } from 'lucide-react'
+import { Mark } from './sections/Stacks'
+import { DocCode as Code, FrameworkGuide, GuideLinks, CliReference, Internals } from './components/DeveloperDocs'
 import { useTheme } from './hooks/useTheme'
 import { shortcuts } from './sections/Features'
 import './docs.css'
 
-const symbols = [Download,FolderSearch,SlidersHorizontal,Play,Keyboard,LifeBuoy,Tag,GitPullRequest]
-const groups:Record<string,string>={install:'Get started',launch:'Using NetReact',release:'Project'}
+const symbols = {
+  install:Download,detection:FolderSearch,configuration:SlidersHorizontal,
+  react:null,angular:null,expo:null,launch:Play,cli:Terminal,shortcuts:Keyboard,
+  troubleshooting:LifeBuoy,errors:Bug,internals:Network,release:Tag,contribute:GitPullRequest
+}
+const groups:Record<string,string>={install:'Get started',react:'Framework guides',launch:'Using NetReact',internals:'Project'}
 const backends = ['Store.Api','Orders.Api']
 const frontends = ['web','admin','mobile']
-
-function Code({text}:{text:string}) {
-  return <div className="doc-code"><pre>{text}</pre><CopyButton text={text} compact label={'Copy '+text.split('\n')[0]}/></div>
-}
 
 function ProjectExample() {
   const [api,chooseApi]=useState(backends[0])
@@ -52,10 +56,7 @@ function ProjectExample() {
   </div>
 }
 
-function DocumentationNav({current,input,onSelect}:{current:string;input:RefObject<HTMLInputElement>;onSelect:()=>void}){
-  const navigate=useNavigate()
-  const location=useLocation()
-  const [query,setQuery]=useState('')
+export function useDocSearch(query:string){
   const [index,setIndex]=useState<SearchTopic[]>([])
   const [container]=useState(()=>document.createElement('div'))
   const searching=!!query.trim()
@@ -69,30 +70,51 @@ function DocumentationNav({current,input,onSelect}:{current:string;input:RefObje
   useEffect(()=>{
     if(!indexing) return
     setIndex(chapters.map(([id,title],i)=>{
-      const elements=Array.from(container.children[i].querySelectorAll('h2,h3,p,pre,dt,dd,label,time,a.text-link,.release-meta a'))
+      const elements=Array.from(container.children[i].querySelectorAll('h2,h3,p,pre,dt,dd,label,time,a.text-link,.release-meta a,.error-reasons summary'))
       return {id,title,
         lines:elements.map(el=>el.textContent?.trim().replace(/\s+/g,' ')??''),
-        anchors:elements.map(el=>el.closest('.question-card')?.id??'')
+        anchors:elements.map(el=>el.closest('.question-card,.error-reasons details,[data-doc-anchor]')?.id??'')
       }
     }))
   },[container,indexing])
+  const content=indexing && createPortal(chapters.map(([id])=><div key={id}><Topic id={id}/><TopicQuestions topic={id} title={id}/></div>),container)
+  return {results,indexing,searching,content}
+}
+
+function DocumentationNav({current,input,onSelect,visible}:{current:string;input:RefObject<HTMLInputElement>;onSelect:()=>void;visible:boolean}){
+  const navigate=useNavigate()
+  const location=useLocation()
+  const [query,setQuery]=useState('')
+  const {results,indexing,searching,content}=useDocSearch(query)
   useEffect(()=>setQuery(''),[location.key])
+  useLayoutEffect(()=>{
+    if(!visible || searching) return
+    const link=document.querySelector<HTMLElement>('#doc-links a[aria-current]')
+    if(!link) return
+    // Limit scrolling to the sidebar so that the reader keeps their place.
+    const scroller=link.closest('nav')
+    if(!scroller) return
+    const item=link.getBoundingClientRect()
+    const box=scroller.getBoundingClientRect()
+    if(item.top<box.top || item.bottom>box.bottom)
+      scroller.scrollTop+=item.top-box.top-(box.height-item.height)/2
+  },[current,visible,searching])
   function select(){
     setQuery('')
     onSelect()
   }
   return <>
-    {indexing && createPortal(chapters.map(([id])=><div key={id}><Topic id={id}/><TopicQuestions topic={id} title={id}/></div>),container)}
+    {content}
     <div className="docs-search">
       <Search size={16}/>
-      <input ref={input} type="text" role="searchbox" aria-label="Search docs" aria-keyshortcuts="/ Control+k Meta+k" aria-controls="doc-links"
+      <input ref={input} type="text" role="searchbox" aria-label="Search docs" aria-keyshortcuts="/" aria-controls="doc-links"
         value={query} placeholder="Search docs" autoComplete="off" spellCheck={false} onChange={e=>setQuery(e.target.value)}
         onKeyDown={e=>{
           if(e.key==='Escape' && query){e.preventDefault();setQuery('');return}
           if(e.key==='Enter' && results.length && !e.nativeEvent.isComposing) {select();navigate({pathname:docsPath(results[0].id),hash:results[0].anchor})}
           if(e.key==='ArrowDown') {e.preventDefault();document.querySelector<HTMLAnchorElement>('#doc-links a')?.focus()}
         }}/>
-      {query?<button aria-label="Clear search" onClick={()=>{setQuery('');input.current?.focus()}}><X size={15}/></button>:<kbd>{navigator.platform.startsWith('Mac')?'⌘ K':'Ctrl K'}</kbd>}
+      {query?<button aria-label="Clear search" onClick={()=>{setQuery('');input.current?.focus()}}><X size={15}/></button>:<kbd>/</kbd>}
     </div>
     <div role="status" className="docs-count">{searching && !indexing && (results.length?
       results.length+(results.length===1?' topic':' topics'):'No results. Try “init” or “build”.')}</div>
@@ -109,15 +131,34 @@ function DocumentationNav({current,input,onSelect}:{current:string;input:RefObje
         <Link key={id} to={{pathname:docsPath(id),hash:anchor}} onClick={select}>
           <strong>{title}</strong><small>{snippet}</small>
         </Link>
-      ):chapters.map(([id,title],index)=>{
-        const Icon=symbols[index]
+      ):chapters.map(([id,title])=>{
+        const Icon=symbols[id]
         return <Fragment key={id}>
           {groups[id] && <div className="rail-label">{groups[id]}</div>}
-          <Link to={docsPath(id)} onClick={select} aria-current={id===current?'location':undefined}><Icon size={17}/>{title}</Link>
+          <Link to={docsPath(id)} onClick={select} aria-current={id===current?'location':undefined}>
+            {Icon ? <Icon size={17}/> : <span className={'rail-logo '+id}><Mark name={id}/></span>}
+            {title}
+          </Link>
         </Fragment>
       })}
     </nav>
   </>
+}
+
+function TopicNavigation({chapter}:{chapter:typeof chapters[number]}){
+  const index=chapters.indexOf(chapter)
+  const previous=chapters[index-1]
+  const next=chapters[index+1]
+  return <nav className="topic-navigation" aria-label="Adjacent topics">
+    {previous && <Link rel="prev" to={docsPath(previous[0])}>
+      <span><ArrowLeft size={16} aria-hidden="true"/> Previous</span>
+      <strong>{previous[1]}</strong>
+    </Link>}
+    {next && <Link rel="next" to={docsPath(next[0])}>
+      <span>Next <ArrowRight size={16} aria-hidden="true"/></span>
+      <strong>{next[1]}</strong>
+    </Link>}
+  </nav>
 }
 
 function positionTopic(route:string){
@@ -170,12 +211,17 @@ function VersionHistory({route}:{route:string}){
 }
 
 function Topic({id,route=''}:{id:string;route?:string}){
+  if(id==='react'||id==='angular'||id==='expo') return <FrameworkGuide name={id}/>
+  if(id==='cli') return <CliReference/>
+  if(id==='internals') return <Internals/>
   return <>
     {id==='install' && <section>
       <p>Install the .NET 10 or 11 SDK for NetReact, the SDK and runtime required by your API, and the Node.js and npm versions your frontend uses.</p>
       <Code text={'dotnet tool install -g NetReact.DevRunner\nnetreact --version'}/>
       <p>Open the folder containing both projects. These examples assume a web API under <code>src/Store.Api</code> and a Vite frontend under <code>web</code>.</p>
       <Code text="netreact init"/>
+      <h3>Continue with your frontend</h3>
+      <GuideLinks/>
     </section>}
     {id==='detection' && <section>
       <p><code>init</code> looks in the current folder and up to three levels below it. It skips hidden directories and build output such as <code>bin</code>, <code>obj</code>, <code>dist</code>, <code>artifacts</code> and <code>node_modules</code>.</p>
@@ -197,7 +243,8 @@ function Topic({id,route=''}:{id:string;route?:string}){
       <h3 id="custom-config" tabIndex={-1}>Use a different config file</h3>
       <p>Pass <code>--config</code> to validate, doctor or start. The <Link className="underline" to="/playground/">Playground</Link> includes <code>configs/dev.yaml</code> for Orders.Api. Its backend path is <code>../src/Orders.Api</code> because paths start in the configs folder. Your root file stays unchanged.</p>
       <Code text={'netreact validate --config ./configs/dev.yaml\nnetreact doctor --config ./configs/dev.yaml\nnetreact start --config ./configs/dev.yaml'}/>
-      <Link className="text-link" to="/#workflow">Customize and download YAML <ArrowUpRight size={15}/></Link>
+      <Link className="text-link" to="/#config">Customize and download YAML <ArrowUpRight size={15}/></Link>
+      <p><Link className="text-link" to="/#validate">Check an existing file in the YAML validator <ChevronRight size={15}/></Link></p>
     </section>}
     {id==='launch' && <section>
       <p>Install the dependencies in the frontend you chose. For the web example, run these commands from the app root.</p>
@@ -206,6 +253,8 @@ function Topic({id,route=''}:{id:string;route?:string}){
       <h3 id="hot-reload" tabIndex={-1}>Hot Reload</h3>
       <p>For supported C# edits, start a new session with .NET watch enabled.</p>
       <Code text="netreact start --watch"/>
+      <p>Some edits require a restart. When .NET watch prompts you, choose <code>y</code> to restart the API or <code>n</code> to keep the current build running.</p>
+      <Link className="text-link" to="/playground/?scenario=reload">Try the restart prompt <ChevronRight size={16}/></Link>
       <h3 id="combined-logs" tabIndex={-1}>Combined logs</h3>
       <p>Use <code>--plain</code> for one stream of labeled logs without tabs or session commands. Press Ctrl+C to stop the services. You can combine it with <code>--watch</code>, a service name or a custom configuration.</p>
       <Code text="netreact start --plain"/>
@@ -219,7 +268,16 @@ function Topic({id,route=''}:{id:string;route?:string}){
       <h3 id="missing-config" tabIndex={-1}>Missing configuration</h3><p>Run <code>netreact --info</code> to see the expected path. Open the app root or pass <code>--config ./configs/dev.yaml</code> to start, validate or doctor.</p>
       <h3>Missing npm script</h3><p>Check the frontend folder and its scripts in <code>package.json</code>. Run <code>netreact doctor</code> again. If PowerShell blocks npm.ps1, use <code>npm.cmd</code> in your terminal.</p>
       <h3 id="busy-port" tabIndex={-1}>A port is busy or no URL appears</h3><p>Read the service log for the requested port and startup errors. Close the conflicting app or change the port in your project. Use the actual address printed by the service.</p>
+      <h3 id="practice" tabIndex={-1}>Practice a recovery</h3>
+      <p>Choose a problem to practice in the Playground. If you have a log message, look it up in <Link to="/docs/errors/">Errors &amp; fixes</Link>.</p>
+      <div className="practice-links">
+        <Link to="/playground/?scenario=port">Free a busy API port <ChevronRight size={16}/></Link>
+        <Link to="/playground/?scenario=crash">Restart a crashed backend <ChevronRight size={16}/></Link>
+        <Link to="/playground/?scenario=dependencies">Restore missing npm packages <ChevronRight size={16}/></Link>
+        <Link to="/playground/?scenario=compile">Fix a frontend compile error <ChevronRight size={16}/></Link>
+      </div>
     </section>}
+    {id==='errors' && <ErrorGuide/>}
     {id==='release' && <VersionHistory route={route}/>}
     {id==='contribute' && <ContributionGuide/>}
   </>
@@ -254,10 +312,9 @@ export function Docs(){
   }
   useEffect(()=>{
     function shortcut(e:KeyboardEvent){
-      const ctrlK=(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'
       const slash=e.key==='/' && !e.ctrlKey && !e.metaKey &&
         !(e.target as Element)?.closest?.('input,textarea,select,[contenteditable]')
-      if(e.defaultPrevented||e.altKey||(!ctrlK && !slash)||document.querySelector('.fork-dialog[open]')) return
+      if(e.defaultPrevented||e.altKey||!slash||document.querySelector('.fork-dialog[open],#site-search[open]')) return
       e.preventDefault()
       reveal(true)
     }
@@ -270,6 +327,7 @@ export function Docs(){
     document.title=chapter[1]+' · NetReact Docs'
     const step=hash && document.getElementById(hash.slice(1))
     if(step && step.closest('.doc-columns')){
+      if(step instanceof HTMLDetailsElement) step.open=true
       step.focus({preventScroll:true})
       step.scrollIntoView({behavior:'instant'})
     }else positionTopic(current)
@@ -283,37 +341,41 @@ export function Docs(){
       <BookOpen size={18}/> Documentation
       <button aria-label="Close docs menu" onClick={close}><X size={20}/></button>
     </div>}
-    <DocumentationNav current={chapter[0]} input={search} onSelect={close}/>
+    <DocumentationNav current={chapter[0]} input={search} onSelect={close} visible={mobile?open:!collapsed}/>
     <div className="rail-footer">
       <Link to="/playground/"><SquareTerminal size={16}/>Playground<ChevronRight size={15}/></Link>
       <a href={packageUrl} target="_blank" rel="noreferrer"><Package size={16}/>NuGet <span>v{releases[0].version}</span><ArrowUpRight size={15}/></a>
-      {mobile && <a href={github} target="_blank" rel="noreferrer"><Github size={16}/>GitHub<ArrowUpRight size={15}/></a>}
     </div>
   </div>
-  const Toggle=mobile?Menu:collapsed?PanelLeftOpen:PanelLeftClose
+  const toggleLabel=collapsed?'Show sidebar':'Hide sidebar'
   return <>
     <a className="skip-link" href="#topic-title" onClick={e=>{e.preventDefault();document.getElementById('topic-title')?.focus()}}>Skip to documentation</a>
     <header className="mast docs-header">
-      <button className="mast-menu" aria-label={mobile?'Open docs menu':collapsed?'Show sidebar':'Hide sidebar'}
-        aria-expanded={mobile?open:!collapsed} aria-controls="docs-menu"
-        onClick={()=>mobile?reveal():setCollapsed(!collapsed)}><Toggle size={20}/></button>
+      {mobile && <button className="mast-menu" aria-label="Open docs menu" aria-expanded={open}
+        aria-controls="docs-menu" onClick={()=>reveal()}><Menu size={20}/></button>}
       <Brand/>
       <Link to="/docs/" className="docs-identity"><BookOpen size={18}/>Docs</Link>
-      <HeaderActions docs theme={theme} onToggleTheme={toggleTheme}>
-        {(mobile||collapsed) && <button className="search-trigger" aria-label="Search docs" onClick={()=>reveal(true)}><Search size={18}/></button>}
-      </HeaderActions>
+      <HeaderActions docs theme={theme} onToggleTheme={toggleTheme}/>
     </header>
     <main className={'docs-layout'+(!mobile && collapsed?' is-collapsed':'')} id="documentation">
       {mobile?<dialog ref={drawer} id="docs-menu" className="docs-drawer" aria-label="Docs menu" onClose={()=>setOpen(false)}
         onClick={e=>{if(e.target===drawer.current)close()}}>{navigation}</dialog>:
-        <aside id="docs-menu" hidden={collapsed}>{navigation}</aside>}
+        <aside>
+          <button className="rail-toggle" aria-label={toggleLabel} title={toggleLabel}
+            aria-expanded={!collapsed} aria-controls="docs-menu" onClick={()=>setCollapsed(!collapsed)}>
+            {collapsed ? <PanelLeftOpen size={19}/> : <PanelLeftClose size={19}/>}
+          </button>
+          <div id="docs-menu" hidden={collapsed}>{navigation}</div>
+        </aside>}
       <article className="manual" key={chapter[0]} aria-labelledby="topic-title">
         <div className="doc-trail"><Link to="/docs/">Docs</Link><ChevronRight size={14}/>{chapter[1]}</div>
         <h1 id="topic-title" tabIndex={-1}>{chapter[1]}</h1>
         <div className="doc-columns">
-          <TopicQuestions key={hash.startsWith('#question-')?key:chapter[0]} topic={chapter[0]} title={chapter[1]} hash={hash}/>
           <Topic id={chapter[0]} route={current}/>
+          <TopicQuestions key={hash.startsWith('#question-')?key:chapter[0]} topic={chapter[0]} title={chapter[1]} hash={hash}/>
         </div>
+        <DocFeedback key={current} title={chapter[1]} route={current}/>
+        <TopicNavigation chapter={chapter}/>
       </article>
     </main>
   </>

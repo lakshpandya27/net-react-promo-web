@@ -1,9 +1,96 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createWorkspace, execute, submitCommand, advanceStartup, config } from '../src/playground.ts'
+import { failureStatus, frontendFile, repairSample, restoreSession, sessionQuery, simulateFailure } from '../src/playground.ts'
 
 const fresh = (name='React') => createWorkspace(name,{logs:['server launched'],url:'http://localhost:1234',args:''})
 const run = (w,...commands) => commands.reduce(execute,w)
+
+function launch(sample){
+  while(sample.startup) sample=advanceStartup(sample)
+  return sample
+}
+
+test('API crash keeps the frontend running and restarting just the API restores it',()=>{
+  const healthy=run(fresh(),'netreact init','2','netreact start')
+  const failed=simulateFailure(healthy,'crash')
+  assert.equal(failureStatus(failed,'backend'),'Failed')
+  assert.equal(healthy.running.backend,true)
+  assert.match(failed.logs.backend.at(-1),/Unhandled exception/)
+  assert.match(execute(failed,'status').lines.at(-2).text,/Failed/)
+  const recovered=execute(failed,'restart backend')
+  assert.equal(recovered.failure,undefined)
+  assert.ok(recovered.running.backend)
+  assert.deepEqual(recovered.logs.frontend,healthy.logs.frontend)
+})
+
+test('port collisions and missing binaries persist through restarts until fixed',()=>{
+  for(const [scenario,id] of [['port','backend'],['dependencies','frontend']]){
+    const setup=run(fresh('Angular'),'netreact init','2')
+    const starting=simulateFailure(setup,scenario)
+    assert.equal(starting.startup,'building')
+    assert.equal(execute(starting,'ctrl+c').queuedFailure,undefined)
+    const failed=launch(starting)
+    assert.match(failed.logs[id].at(-1),scenario==='port'?/5091/:/ng: command not found/)
+    const retry=execute(failed,'restart '+id)
+    assert.equal(retry.running[id],false)
+    const repaired=repairSample(retry)
+    assert.equal(repaired.running[id],false)
+    assert.equal(repaired.repaired,true)
+    const live=execute(repaired,'restart '+id)
+    assert.equal(live.failure,undefined)
+    assert.deepEqual(live.running,{backend:true,frontend:true})
+  }
+})
+
+test('frontend errors affect the source and persist through rebuilds until repaired',()=>{
+  for(const stack of ['React','Angular','Expo']){
+    const original=fresh(stack)
+    const failed=launch(simulateFailure(original,'compile'))
+    const path=frontendFile(stack)
+    assert.notEqual(original.files[path],failed.files[path])
+    assert.equal(failureStatus(failed,'frontend'),'Compile error')
+    assert.equal(failed.running.frontend,true)
+    const saved=repairSample(failed)
+    assert.equal(saved.files[path],original.files[path])
+    assert.equal(saved.failure,undefined)
+    assert.equal(execute(failed,'exit').files[path],original.files[path])
+    if(stack!=='Expo'){
+      const retry=run(failed,'build frontend','y')
+      assert.equal(retry.lines.at(-1).tone,'error')
+      assert.equal(execute(repairSample(retry),'restart frontend').failure,undefined)
+    }
+  }
+})
+
+test('watch prompts preserve service state on refusal and restart on acceptance',()=>{
+  const w=launch(simulateFailure(fresh(),'reload'))
+  assert.equal(w.watch,true)
+  assert.equal(execute(w,'n').failure,'reload')
+  for(const answer of ['y','a','restart backend']){
+    const live=execute(w,answer)
+    assert.equal(live.failure,undefined)
+    assert.ok(live.logs.backend.includes('Service stopped.'))
+  }
+})
+
+test('share links reproduce sample choices without command history or arbitrary parameters',()=>{
+  const live=run(fresh('Expo'),'netreact init','1','netreact start --config configs/dev.yaml --watch','sensitive')
+  for(const sample of [live,execute(live,'stop frontend'),simulateFailure(live,'crash'),repairSample(simulateFailure(live,'dependencies'))]){
+    const link=sessionQuery(sample)
+    assert.doesNotMatch(link,/sensitive/)
+    const cloned=launch(restoreSession(fresh('Expo'),link))
+    assert.equal(cloned.api,sample.api)
+    assert.equal(cloned.activeConfig,sample.activeConfig)
+    assert.equal(cloned.files[config],sample.files[config])
+    assert.deepEqual(cloned.running,sample.running)
+    assert.equal(cloned.failure,sample.failure)
+    assert.equal(cloned.repaired,sample.repaired)
+    assert.ok(cloned.watch)
+  }
+  assert.deepEqual(restoreSession(fresh(),'scenario=constructor&run=invalid&command=ls'),fresh())
+  assert.equal(launch(restoreSession(fresh(),'scenario=crash')).failure,'crash')
+})
 
 test('a simulated start reveals services only after building and launching',()=>{
   const setup=run(fresh(),'netreact init','2')

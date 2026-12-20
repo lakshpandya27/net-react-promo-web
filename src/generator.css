@@ -1,0 +1,91 @@
+.config-area:has(#validate:target){position:static}
+.yaml-loading{min-height:540px;color:var(--muted)}
+.config-mode{display:flex;padding:6px;gap:6px;border-bottom:1px solid var(--line);scroll-margin-top:16px}
+.config-mode a{flex:1;text-align:center;padding:10px 0;border-radius:11px;font-size:14px;font-weight:560;color:var(--muted)}
+.config-mode a:hover,.config-mode a[aria-current]{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.yaml-editor{display:flex;height:320px;font:13px/24px var(--mono)}
+.yaml-editor>div{overflow:hidden;padding:10px 0 30px;text-align:right;flex:none;color:#909bbb;min-width:42px}
+.yaml-editor span{display:block;padding:0 9px}
+.yaml-editor .marked{background:#fa6c7929;color:#ffa4ae;border-left:2px solid}
+.yaml-editor textarea{width:100%;min-width:0;resize:none;padding:10px 10px 20px;font:inherit;white-space:pre;tab-size:2}
+.yaml-editor textarea:focus-visible{outline:1px solid var(--accent);outline-offset:-1px}
+.yaml-results{padding:20px}
+.yaml-results strong,.yaml-results button{display:flex;align-items:center;gap:9px;font-size:14px}
+.yaml-results strong{color:#7fdfbc;font-weight:550}
+[data-theme=light] .yaml-results strong{color:#117257}
+.yaml-results strong.has-issues,.yaml-results button b{color:#ffa1a9}
+[data-theme=light] .yaml-results :is(strong.has-issues,button b){color:#ac2337}
+.yaml-results button{align-items:baseline;text-align:left;color:var(--chalk);padding-block:6px;overflow-wrap:anywhere}
+.yaml-results button b{flex:none;font:500 12px var(--mono)}
+.yaml-results button:hover{color:var(--accent)}
+.yaml-check button:disabled{opacity:.5;cursor:default}
+.setup-toolbar,.setup-toolbar button,#config .config-stack-tabs button,.setup-launch>div,.setup-watch{display:flex;align-items:center;gap:8px}
+.setup-toolbar{justify-content:space-between;flex-wrap:wrap}
+.setup-toolbar button{font-size:13px;color:var(--muted);padding:5px}
+.setup-toolbar button:hover{color:var(--accent)}
+.yaml-restore{margin-top:12px;padding:6px 10px;border-radius:9px;background:var(--bg);font-size:13px}
+.yaml-restore button{color:var(--accent)}
+.setup .split-layout li code{overflow-wrap:anywhere}
+#config .config-stack-tabs{border:1px solid var(--line);padding:4px;border-radius:11px;background:var(--bg)}
+#config .config-stack-tabs button{flex:1;justify-content:center;padding:9px 5px;gap:6px}
+#config .config-stack-tabs svg{width:17px;height:17px}
+#config .folders{padding-block:15px;border-block:1px solid var(--line)}
+#config .folders summary{display:flex;align-items:center;cursor:pointer}
+.setup-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#config .setup-field{font-size:13px}
+#config .setup-field input{font-size:13px}
+#config .setup-field input[aria-invalid=true]{border-color:currentColor}
+.setup-field small,.setup-field input[aria-invalid=true],.setup-invalid{color:#ff959b}
+[data-theme=light] .setup-field small,[data-theme=light] .setup-field input[aria-invalid=true],[data-theme=light] .setup-invalid{color:#ad1839}
+.setup-invalid{font-size:14px;padding:0 22px 22px}
+.setup-watch{font-size:14px;margin-top:16px;cursor:pointer;color:var(--chalk)}
+.setup-watch input{width:17px;height:17px;accent-color:#7254df;cursor:pointer}
+.setup-hint,.setup-launch>span{display:block;color:var(--muted);font-size:13px}
+.setup-hint{margin-top:12px}
+.setup-launch{padding:14px 22px;border-top:1px solid var(--line)}
+.setup-launch code{font-size:14px;overflow-wrap:anywhere}
+.setup-launch>div{margin-top:4px;color:var(--accent)}
+.setup-launch button{margin-left:auto}
+#config .config-example-code pre{padding-block:14px;font-size:13px;line-height:1.78}
+#config .config-example-file a{display:inline-flex}
+.project-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-block:40px;border-top:1px solid var(--line)}
+.project-stats>a{display:grid;gap:8px;justify-items:start;align-content:center;padding:10px clamp(12px,2.1vw,46px);min-width:0}
+.project-stats>a+a{border-left:1px solid var(--line)}
+.project-stats>a>span{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:550;color:var(--chalk)}
+.project-stats>a>span svg{width:16px;height:16px;color:var(--accent);flex-shrink:0}
+.project-stats>a>span svg:last-child{width:13px;color:var(--muted)}
+.project-stats strong,.metric-marks,.project-stats b{display:flex;align-items:center;min-height:45px;font-size:clamp(24px,2vw,35px);font-weight:620;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.project-stats b{font-size:20px}
+.project-stats small{font-size:13px;color:var(--muted)}
+.project-stats a:hover>span,.project-stats a:hover small{color:var(--accent)}
+.metric-marks{gap:8px}
+.metric-marks .metric-face{display:grid;place-items:center;overflow:hidden;width:35px;height:35px;border-radius:50%;background:#5536a6;color:white;font:600 12px Geist,sans-serif;border:2px solid var(--bg)}
+.metric-marks .metric-face+.metric-face{margin-left:-16px}
+.metric-marks .net-mark,.metric-marks svg{display:block;width:26px;height:26px}
+.metric-marks .net-mark{display:grid;font-size:10px}
+@media(max-width:1110px){
+  .project-stats{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:24px}
+  .project-stats>a{grid-column:span 2}
+  .project-stats>a:nth-child(n+4){grid-column:span 3}
+  .project-stats>a:nth-child(4){border-left:none}
+}
+@media(max-width:650px){
+  .project-stats{grid-template-columns:1fr 1fr;row-gap:15px}
+  .project-stats>a:nth-child(n){grid-column:span 1;padding:6px 10px;border:0;gap:4px}
+  .project-stats>a:nth-child(even){border-left:1px solid var(--line)}
+  .project-stats>a:last-child{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:12px}
+  .project-stats>a:last-child small,.project-stats>a>span svg:last-child{display:none}
+  .project-stats>a>span,.project-stats small{font-size:12px}
+  .project-stats>a>span{gap:5px}
+}
+@media(max-width:460px){
+  #config .config-stack-tabs button{font-size:13px;gap:4px;padding-inline:2px}
+  #config .config-example-code pre,.setup-launch code{font-size:12px}
+  .setup-launch{padding-inline:12px}
+  .setup-pair{gap:8px}
+}
+@media(max-width:360px){
+  #config .config-stack-tabs svg{display:none}
+  .metric-marks{gap:4px}
+  .setup-pair{display:block}
+}

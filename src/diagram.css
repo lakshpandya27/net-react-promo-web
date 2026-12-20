@@ -1,0 +1,137 @@
+/* The paths meet each node at the midpoint of its grid cell. */
+.flow-section .section-intro{flex-wrap:wrap}
+.flow-picker,.flow-picker button,.flow-node,.flow-caption{
+  display:flex;align-items:center
+}
+.flow-picker{
+  padding:4px;gap:3px;border:1px solid var(--line);border-radius:13px;
+  background:var(--panel);max-width:100%
+}
+.flow-picker button{
+  gap:7px;padding:9px 14px;border-radius:9px;justify-content:center;
+  color:var(--muted);font-weight:540;font-size:14px
+}
+.flow-picker button svg{width:19px;height:19px}
+.flow-picker button:hover{color:var(--ink)}
+.flow-picker button[aria-pressed=true]{
+  color:var(--ink);background:color-mix(in srgb,var(--accent) 14%,transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 28%,transparent)
+}
+.flow-board{
+  --flow-gutter:clamp(18px,3.2vw,56px);
+  background:radial-gradient(ellipse 52% 68% at 50% 46%,#7745ef1c,transparent),
+    color-mix(in srgb,var(--panel) 44%,var(--bg));
+  border:1px solid var(--line);border-radius:20px;margin-top:40px;
+  position:relative;isolation:isolate;overflow:hidden
+}
+.flow-board:before{
+  position:absolute;inset:0;z-index:-1;content:'';
+  background:radial-gradient(circle,var(--muted) .9px, transparent 1px) 50% 50% / 17px 17px;
+  opacity:.17;mask-image:linear-gradient(transparent,#000 24% 65%,transparent)
+}
+.flow-caption{justify-content:space-between;padding-inline:var(--flow-gutter)}
+.flow-map{
+  display:grid;position:relative;margin:26px var(--flow-gutter);height:clamp(275px,23vw,370px);
+  grid-template-columns:25% 50% 25%;grid-template-rows:1fr 1fr;
+  grid-template-areas:'api runner logs' 'app runner controls';
+  align-items:center
+}
+.flow-horizontal,.flow-vertical{position:absolute;pointer-events:none;z-index:-1}
+.flow-horizontal{inset:0 25%;width:50%;height:100%}
+.flow-vertical{display:none}
+.flow-api{--wire:var(--accent);grid-area:api}
+.flow-app{--wire:#39c8eb;grid-area:app}
+[data-stack=Angular] .flow-app{--wire:#fa3867}
+[data-stack=Expo] .flow-app{--wire:var(--chalk)}
+.flow-logs{--wire:var(--blue);grid-area:logs}
+.flow-controls{--wire:#61dbb8;grid-area:controls}
+[data-theme=light] .flow-controls{--wire:#087a65}
+[data-theme=light] [data-stack=React] .flow-app{--wire:#0285ac}
+.flow-map g{color:var(--wire);transition:opacity .18s ease}
+.flow-map g[data-highlight=false]{opacity:.22}
+.flow-map g path:first-child{transition:stroke-width .18s ease,opacity .18s ease}
+.flow-map g[data-highlight=true] path:first-child{opacity:.95;stroke-width:3.5}
+.flow-map g[data-highlight=true] .flow-packet{filter:drop-shadow(0 0 7px currentColor);stroke-width:8}
+.flow-packet{
+  filter:drop-shadow(0 0 4px currentColor);
+  stroke-dashoffset:-30;
+  animation:flow-pulse 1.35s linear infinite
+}
+.flow-app .flow-packet{animation-delay:-1.5s}
+.flow-controls .flow-packet{animation-delay:-.75s}
+.flow-logs .flow-packet{animation-delay:-2.25s}
+@keyframes flow-pulse{
+  from{stroke-dashoffset:0}
+  to{stroke-dashoffset:-50}
+}
+.flow-board[data-visible=false] .flow-packet{animation-play-state:paused}
+.flow-caption samp{display:block;color:var(--blue);font:13px/1.6 var(--mono);margin-top:5px;overflow-wrap:anywhere}
+.flow-caption>div{min-height:120px;min-width:0}
+.flow-node{
+  position:relative;text-align:left;gap:clamp(10px,1.1vw,19px);padding:18px clamp(13px,1.6vw,28px);
+  background:linear-gradient(120deg,color-mix(in srgb,var(--wire) 7%,transparent),transparent),var(--panel);
+  border-radius:16px;border:1px solid color-mix(in srgb,var(--wire) 20%,var(--line));
+  box-shadow:0 6px 20px #06041509;color:var(--ink);
+  font-size:clamp(15px,1.3vw,20px);letter-spacing:-.025em;font-weight:600
+}
+.flow-node:hover,.flow-node:focus-visible,.flow-node[aria-pressed=true]{
+  border-color:var(--wire);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--wire) 9%,transparent),0 0 32px color-mix(in srgb,var(--wire) 10%,transparent)
+}
+.flow-node code{
+  display:block;letter-spacing:0;color:var(--muted);margin-top:4px;
+  font:450 clamp(11px,.95vw,14px)/1.55 var(--mono)
+}
+.flow-symbol{display:grid;place-items:center;color:var(--wire);flex-shrink:0}
+.flow-symbol svg{width:32px;height:32px}
+.flow-runner{
+  --wire:var(--accent);grid-area:runner;justify-self:center;justify-content:center;
+  padding:22px clamp(18px,2.1vw,35px);font-size:clamp(20px,2vw,28px);
+  letter-spacing:-.045em;background:linear-gradient(130deg,#7146ed20,#5099fc09),var(--panel)
+}
+.flow-runner:before,.flow-runner:after{
+  content:'';position:absolute;inset:-13px;border-radius:25px;
+  border:1px solid color-mix(in srgb,var(--accent) 22%,transparent);pointer-events:none
+}
+.flow-runner:after{inset:-27px;border-radius:35px;opacity:.5}
+.flow-caption{
+  gap:24px;border-top:1px solid var(--line);background:var(--panel);padding-block:22px;
+  min-height:128px
+}
+.flow-caption strong{font-size:16px;font-weight:620;letter-spacing:-.02em}
+.flow-section .flow-caption p:not(.eyebrow){font-size:15px;margin-top:4px;overflow-wrap:anywhere;max-width:76ch}
+.flow-caption code{font-size:.92em;color:var(--ink)}
+.flow-caption a{flex:none}
+@media (min-width:761px) and (max-width:1040px){
+  .flow-node:not(.flow-runner){flex-direction:column;gap:6px;text-align:center;padding:12px 6px}
+  .flow-symbol .net-mark,.flow-symbol svg{width:29px;height:29px;font-size:11px}
+  .flow-runner{padding:17px 14px}
+  .flow-runner img{width:32px}
+}
+@media (max-width:760px){
+  .flow-board{margin-top:24px;border-radius:16px;--flow-gutter:clamp(9px,3.5vw,24px)}
+  .flow-picker button{padding:8px clamp(6px,2.2vw,14px);font-size:13px;gap:5px}
+  .flow-picker button svg{width:16px;height:16px}
+  .flow-map{
+    height:434px;margin-block:20px;
+    grid-template-columns:1fr 1fr;grid-template-rows:25% 50% 25%;
+    grid-template-areas:'api app' 'runner runner' 'logs controls'
+  }
+  .flow-vertical{display:block;inset:25% 0;width:100%;height:50%}
+  .flow-horizontal{display:none}
+  .flow-node:not(.flow-runner){
+    flex-direction:column;text-align:center;gap:5px;
+    padding:9px 2px;font-size:clamp(13px,3.5vw,16px);
+    margin-inline:4px;border-radius:12px
+  }
+  .flow-node code{font-size:clamp(10px,2.7vw,12px)}
+  .flow-symbol .net-mark,.flow-symbol svg{width:30px;height:30px;font-size:11px}
+  .flow-runner{padding:14px 20px}
+  .flow-runner img{width:30px}
+  .flow-runner:before{inset:-8px}
+  .flow-runner:after{inset:-18px}
+  .flow-caption{flex-direction:column;align-items:flex-start;gap:8px;padding:18px}
+  .flow-caption>div{min-height:168px}
+  .flow-caption .text-link,.flow-section .flow-caption p:not(.eyebrow){font-size:14px}
+}
+.flow-caption>.flow-links{display:grid;gap:12px;justify-items:start;min-height:0;flex-shrink:0;max-width:100%}

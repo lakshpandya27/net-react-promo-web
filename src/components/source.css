@@ -1,0 +1,17 @@
+.source-code{
+  --syn-key:#c6afff;--syn-value:#83e5bf;--syn-id:#7edaff;--syn-literal:#ffbf85;
+  --syn-muted:#99a6c7;--syn-mark:#afbcda;
+  color:#e1e8fc;font:inherit
+}
+.source-lines{display:inline-block;vertical-align:top;float:left;user-select:none;text-align:right;margin-right:16px;color:var(--syn-muted)}
+.manual .doc-code .source-code{font:inherit;color:var(--chalk)}
+[data-theme=light] .doc-code .source-code{
+  --syn-key:#6237ae;--syn-value:#08704e;--syn-id:#0d5588;--syn-literal:#933f12;
+  --syn-muted:#545d78;--syn-mark:#515777
+}
+.source-code :is(.syntax-key,.syntax-keyword,.syntax-property,.syntax-tag,.syntax-atrule){color:var(--syn-key)}
+.source-code :is(.syntax-function,.syntax-class-name,.syntax-attr-name,.syntax-decorator,.syntax-builtin){color:var(--syn-id)}
+.source-code :is(.syntax-string,.syntax-attr-value,.syntax-scalar){color:var(--syn-value)}
+.source-code :is(.syntax-boolean,.syntax-number,.syntax-constant,.syntax-null){color:var(--syn-literal)}
+.source-code :is(.syntax-punctuation,.syntax-operator){color:var(--syn-mark)}
+.source-code .syntax-comment{color:var(--syn-muted);font-style:italic}
