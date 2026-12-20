@@ -1,5 +1,7 @@
 /* The paths meet each node at the midpoint of its grid cell. */
-.flow-section .section-intro{flex-wrap:wrap}
+.manual .internals .flow-section h2{margin-top:0}
+.flow-section{scroll-margin-top:20px}
+.flow-section .flow-picker{margin:18px 0 0;width:fit-content}
 .flow-picker,.flow-picker button,.flow-node,.flow-caption{
   display:flex;align-items:center
 }
@@ -18,10 +20,10 @@
   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 28%,transparent)
 }
 .flow-board{
-  --flow-gutter:clamp(18px,3.2vw,56px);
+  --flow-gutter:clamp(16px,2.5cqi,42px);
   background:radial-gradient(ellipse 52% 68% at 50% 46%,#7745ef1c,transparent),
     color-mix(in srgb,var(--panel) 44%,var(--bg));
-  border:1px solid var(--line);border-radius:20px;margin-top:40px;
+  border:1px solid var(--line);border-radius:20px;margin-top:18px;
   position:relative;isolation:isolate;overflow:hidden
 }
 .flow-board:before{
@@ -29,9 +31,9 @@
   background:radial-gradient(circle,var(--muted) .9px, transparent 1px) 50% 50% / 17px 17px;
   opacity:.17;mask-image:linear-gradient(transparent,#000 24% 65%,transparent)
 }
-.flow-caption{justify-content:space-between;padding-inline:var(--flow-gutter)}
+.flow-caption{flex-direction:column;align-items:flex-start;padding-inline:var(--flow-gutter)}
 .flow-map{
-  display:grid;position:relative;margin:26px var(--flow-gutter);height:clamp(275px,23vw,370px);
+  display:grid;position:relative;margin:26px var(--flow-gutter);height:clamp(265px,32cqi,350px);
   grid-template-columns:25% 50% 25%;grid-template-rows:1fr 1fr;
   grid-template-areas:'api runner logs' 'app runner controls';
   align-items:center
@@ -66,27 +68,27 @@
 }
 .flow-board[data-visible=false] .flow-packet{animation-play-state:paused}
 .flow-caption samp{display:block;color:var(--blue);font:13px/1.6 var(--mono);margin-top:5px;overflow-wrap:anywhere}
-.flow-caption>div{min-height:120px;min-width:0}
+.flow-caption>div{min-height:100px;min-width:0}
 .flow-node{
-  position:relative;text-align:left;gap:clamp(10px,1.1vw,19px);padding:18px clamp(13px,1.6vw,28px);
+  position:relative;text-align:left;gap:10px;padding:16px 12px;
   background:linear-gradient(120deg,color-mix(in srgb,var(--wire) 7%,transparent),transparent),var(--panel);
   border-radius:16px;border:1px solid color-mix(in srgb,var(--wire) 20%,var(--line));
   box-shadow:0 6px 20px #06041509;color:var(--ink);
-  font-size:clamp(15px,1.3vw,20px);letter-spacing:-.025em;font-weight:600
+  font-size:clamp(14px,1.5cqi,18px);letter-spacing:-.025em;font-weight:600
 }
 .flow-node:hover,.flow-node:focus-visible,.flow-node[aria-pressed=true]{
   border-color:var(--wire);
   box-shadow:0 0 0 4px color-mix(in srgb,var(--wire) 9%,transparent),0 0 32px color-mix(in srgb,var(--wire) 10%,transparent)
 }
-.flow-node code{
+.manual .flow-node code{
   display:block;letter-spacing:0;color:var(--muted);margin-top:4px;
-  font:450 clamp(11px,.95vw,14px)/1.55 var(--mono)
+  font:450 12px/1.55 var(--mono)
 }
 .flow-symbol{display:grid;place-items:center;color:var(--wire);flex-shrink:0}
 .flow-symbol svg{width:32px;height:32px}
 .flow-runner{
   --wire:var(--accent);grid-area:runner;justify-self:center;justify-content:center;
-  padding:22px clamp(18px,2.1vw,35px);font-size:clamp(20px,2vw,28px);
+  padding:18px clamp(16px,2cqi,25px);font-size:clamp(19px,2.2cqi,25px);
   letter-spacing:-.045em;background:linear-gradient(130deg,#7146ed20,#5099fc09),var(--panel)
 }
 .flow-runner:before,.flow-runner:after{
@@ -95,25 +97,25 @@
 }
 .flow-runner:after{inset:-27px;border-radius:35px;opacity:.5}
 .flow-caption{
-  gap:24px;border-top:1px solid var(--line);background:var(--panel);padding-block:22px;
+  gap:6px;border-top:1px solid var(--line);background:var(--panel);padding-block:16px;
   min-height:128px
 }
 .flow-caption strong{font-size:16px;font-weight:620;letter-spacing:-.02em}
 .flow-section .flow-caption p:not(.eyebrow){font-size:15px;margin-top:4px;overflow-wrap:anywhere;max-width:76ch}
 .flow-caption code{font-size:.92em;color:var(--ink)}
 .flow-caption a{flex:none}
-@media (min-width:761px) and (max-width:1040px){
+@container (min-width:601px) and (max-width:850px){
   .flow-node:not(.flow-runner){flex-direction:column;gap:6px;text-align:center;padding:12px 6px}
   .flow-symbol .net-mark,.flow-symbol svg{width:29px;height:29px;font-size:11px}
   .flow-runner{padding:17px 14px}
   .flow-runner img{width:32px}
 }
-@media (max-width:760px){
+@container (max-width:600px){
   .flow-board{margin-top:24px;border-radius:16px;--flow-gutter:clamp(9px,3.5vw,24px)}
   .flow-picker button{padding:8px clamp(6px,2.2vw,14px);font-size:13px;gap:5px}
   .flow-picker button svg{width:16px;height:16px}
   .flow-map{
-    height:434px;margin-block:20px;
+    height:372px;margin-block:20px;
     grid-template-columns:1fr 1fr;grid-template-rows:25% 50% 25%;
     grid-template-areas:'api app' 'runner runner' 'logs controls'
   }
@@ -124,14 +126,19 @@
     padding:9px 2px;font-size:clamp(13px,3.5vw,16px);
     margin-inline:4px;border-radius:12px
   }
-  .flow-node code{font-size:clamp(10px,2.7vw,12px)}
+  .manual .flow-node code{font-size:clamp(10px,2.7cqi,12px)}
   .flow-symbol .net-mark,.flow-symbol svg{width:30px;height:30px;font-size:11px}
   .flow-runner{padding:14px 20px}
   .flow-runner img{width:30px}
   .flow-runner:before{inset:-8px}
   .flow-runner:after{inset:-18px}
   .flow-caption{flex-direction:column;align-items:flex-start;gap:8px;padding:18px}
-  .flow-caption>div{min-height:168px}
+  .flow-caption>div{min-height:128px}
   .flow-caption .text-link,.flow-section .flow-caption p:not(.eyebrow){font-size:14px}
+}
+@container (max-width:400px){
+  .flow-section .flow-picker{width:100%}
+  .flow-picker button{padding:10px 4px;font-size:13px;gap:5px;flex:1}
+  .flow-picker button svg{width:16px;height:16px}
 }
 .flow-caption>.flow-links{display:grid;gap:12px;justify-items:start;min-height:0;flex-shrink:0;max-width:100%}

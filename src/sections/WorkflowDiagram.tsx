@@ -2,9 +2,8 @@ import { useRef, useState, type PointerEvent } from 'react'
 import { useInView } from 'framer-motion'
 import { Link, useHref } from 'react-router-dom'
 import { ArrowRight, Logs, SlidersHorizontal } from 'lucide-react'
-import { SectionHeading } from '../components/SectionHeading'
 import { frontendDemos, frontendStackNames } from '../data/content'
-import type { StackControl } from '../types'
+import { useFrontendStack } from '../hooks/useFrontendStack'
 import { Mark } from './Stacks'
 import '../diagram.css'
 
@@ -31,7 +30,8 @@ function Connections({ active, vertical = false }: { active:Node; vertical?: boo
   </svg>
 }
 
-export function WorkflowDiagram({ stackName, setStackName }: StackControl) {
+export function WorkflowDiagram() {
+  const {stackName,setStackName}=useFrontendStack()
   const [selected, select] = useState<Node>('runner')
   const [hovered,hover] = useState<Node>()
   const [focused,focus] = useState<Node>()
@@ -78,15 +78,14 @@ export function WorkflowDiagram({ stackName, setStackName }: StackControl) {
       <span>{names[id]}<code>{commands[id]}</code></span>
     </button>
   }
-  return <section id="architecture" className="section page-width flow-section" aria-labelledby="architecture-title">
-    <div className="section-intro">
-      <SectionHeading id="architecture-title" eyebrow="How it works" title={<>Two services. <span>One session.</span></>}/>
-      <div className="flow-picker" role="group" aria-label="Choose a frontend">
-        {frontendStackNames.map(name=><button key={name} type="button" className={name.toLowerCase()}
-          aria-pressed={stackName===name} onClick={()=>{setStackName(name);select('app')}}>
-          <Mark name={name.toLowerCase()}/>{name}
-        </button>)}
-      </div>
+  return <div id="architecture" data-doc-anchor tabIndex={-1} className="flow-section" role="region" aria-labelledby="architecture-title">
+    <h2 id="architecture-title">Workflow diagram</h2>
+    <p>Choose a frontend, then select a part of the diagram to see how NetReact runs two services in one session.</p>
+    <div className="flow-picker" role="group" aria-label="Choose a frontend">
+      {frontendStackNames.map(name=><button key={name} type="button" className={name.toLowerCase()}
+        aria-pressed={stackName===name} onClick={()=>{setStackName(name);select('app')}}>
+        <Mark name={name.toLowerCase()}/>{name}
+      </button>)}
     </div>
     <div className="flow-board" ref={board} data-stack={stackName} data-visible={visible}>
       <div className="flow-map" role="group" aria-label="Select a part of the development session to inspect it">
@@ -107,10 +106,9 @@ export function WorkflowDiagram({ stackName, setStackName }: StackControl) {
           <p>{details[selected]}</p>
         </div>
         <div className="flow-links">
-          <Link className="text-link" to="/docs/internals/">Under the hood <ArrowRight size={16}/></Link>
           <Link className="text-link" to={'/playground/?stack='+stackName.toLowerCase()}>Try {stackName} in the playground <ArrowRight size={16}/></Link>
         </div>
       </div>
     </div>
-  </section>
+  </div>
 }

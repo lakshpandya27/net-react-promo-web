@@ -30,6 +30,7 @@ function Website(){
     else window.scrollTo({top:0,behavior:'instant'})
   },[pathname,hash,key])
   if(hash==='#demo') return <Navigate replace to="/playground/"/>
+  if(pathname==='/' && hash==='#architecture') return <Navigate replace to="/docs/internals/#architecture"/>
   return <Routes>
     <Route path="/" element={<App/>}/>
     <Route path="/playground" element={<PlaygroundPage/>}/>

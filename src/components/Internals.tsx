@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight, SquareTerminal } from 'lucide-react'
 import { Mark } from '../sections/Stacks'
+import { WorkflowDiagram } from '../sections/WorkflowDiagram'
 
 const stages=[
   {name:'Launch',line:'$ netreact start',api:'PID 4210',web:'PID 4220',detail:'NetReact reads devrunner.yaml and starts one process per service. The operating system assigns each process a temporary identifier, or PID.'},
@@ -23,6 +24,8 @@ const source='https://github.com/Tanish15-gif/netreact-devrunner/blob/5141423f1b
 export function Internals(){
   const [stage,setStage]=useState(stages[0])
   return <section className="internals">
+    <WorkflowDiagram/>
+    <h2>What happens when the API crashes?</h2>
     <p>Follow a local session through an API crash and recovery. Select a stage and watch which process IDs change. These are sample processes in an interactive terminal.</p>
     <div className="process-view">
       <div className="stage-picker" role="group" aria-label="Session stage">

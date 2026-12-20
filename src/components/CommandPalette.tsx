@@ -10,7 +10,8 @@ import { examples, hints } from '../sections/Commands'
 type Entry = { title:string; detail:string; to?:string; kind:'Docs'|'Page'|'Copy'|'Simulate' }
 const pages:Entry[]=[
   ['Playground','Run NetReact in a simulated terminal','/playground/'],
-  ['Workflow diagram','Follow the API and frontend through NetReact','/#architecture'],
+  ['Service orbit','Restart a simulated service in the 3D preview','/#orbit'],
+  ['Workflow diagram','Follow the API and frontend through NetReact','/docs/internals/#architecture'],
   ['Config generator','Download a devrunner.yaml for your project','/#config'],
   ['YAML validator','Check devrunner.yaml for configuration errors','/#validate'],
   ['API crash walkthrough','Compare separate terminals with a NetReact session','/why/'],

@@ -9,7 +9,7 @@ import { repository } from '../githubStars'
 import type { Theme } from '../hooks/useTheme'
 
 const links = [
-  ['top','Overview',House], ['architecture','How it works',Workflow],
+  ['top','Overview',House], ['orbit','Service orbit',Workflow],
   ['features','Features',Layers], ['workflow','Quick start',Zap], ['config','Config generator',SlidersHorizontal], ['commands','Commands',Command],
   ['faq','FAQ',CircleHelp], ['stats','Project stats',ChartNoAxesColumn], ['contributors','Contributors',Users]
 ] as const
