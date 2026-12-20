@@ -8,6 +8,7 @@ import { Features } from './sections/Features'
 import { Hero } from './sections/Hero'
 import { ProblemSolution } from './sections/ProblemSolution'
 import { Stacks } from './sections/Stacks'
+import { ServiceOrbit } from './sections/ServiceOrbit'
 import { StatsFaq } from './sections/StatsFaq'
 import { Workflow } from './sections/Workflow'
 import { WorkflowDiagram } from './sections/WorkflowDiagram'
@@ -46,6 +47,7 @@ export default function App() {
             <ProblemSolution />
             <WorkflowDiagram {...stack}/>
             <Features />
+            <ServiceOrbit />
           </div>
         </div>
         <Workflow {...stack} />
